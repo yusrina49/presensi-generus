@@ -3,7 +3,22 @@
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Html5Qrcode } from 'html5-qrcode'
-import { Camera, UserCheck, UserPlus, Calendar, CheckCircle2, AlertCircle, X, Filter, Image as ImageIcon } from 'lucide-react'
+import {
+  Camera,
+  UserCheck,
+  UserPlus,
+  Calendar,
+  MapPin,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  Filter,
+  Image as ImageIcon,
+  QrCode,
+  Square,
+  ScanLine,
+  ClipboardCheck,
+} from 'lucide-react'
 
 const supabase = createClient()
 
@@ -31,23 +46,27 @@ export default function AdminScanPage() {
   const [cameraError, setCameraError] = useState('')
   const [scanningImage, setScanningImage] = useState(false)
   const [requestingCamera, setRequestingCamera] = useState(false)
-  const [isCameraActive, setIsCameraActive] = useState(false) // State untuk status aktif kamera
-  
+  const [isCameraActive, setIsCameraActive] = useState(false)
+
   // State Input Manual Data Ada
   const [selectedKelompokFilter, setSelectedKelompokFilter] = useState<string>('')
   const [selectedGenerusId, setSelectedGenerusId] = useState<string>('')
 
   // State Form Generus Baru
   const [namaBaru, setNamaBaru] = useState('')
-  const [kelompokBaru, setKelompokBaru] = useState('Gonjen 1')
+  const [kelompokBaru, setKelompokBaru] = useState('GONJEN 1')
   const [jkBaru, setJkBaru] = useState<'Laki-laki' | 'Perempuan'>('Laki-laki')
   const [kelasBaru, setKelasBaru] = useState('Pra Remaja')
 
   // State Toast Notification Floating (Popup)
-  const [toast, setToast] = useState<{ show: boolean; text: string; type: 'success' | 'error' }>({
+  const [toast, setToast] = useState<{
+    show: boolean
+    text: string
+    type: 'success' | 'error'
+  }>({
     show: false,
     text: '',
-    type: 'success'
+    type: 'success',
   })
 
   // Ref penanda cegah pindaian berulang beruntun (Debounce)
@@ -79,6 +98,7 @@ export default function AdminScanPage() {
     let cancelled = false
     const scanner = new Html5Qrcode('reader')
     scannerRef.current = scanner
+
     const startScanner = async () => {
       try {
         const cameras = await Html5Qrcode.getCameras()
@@ -86,7 +106,9 @@ export default function AdminScanPage() {
           throw new Error('Kamera tidak ditemukan pada perangkat ini.')
         }
 
-        const camera = cameras.find((item) => /back|rear|environment/i.test(item.label)) || cameras[0]
+        const camera =
+          cameras.find((item) => /back|rear|environment/i.test(item.label)) || cameras[0]
+
         await scanner.start(
           camera.id,
           { fps: 10, qrbox: { width: 250, height: 250 } },
@@ -95,7 +117,9 @@ export default function AdminScanPage() {
           },
           () => {}
         )
-        setIsCameraActive(true) // Set aktif otomatis jika scanner berhasil start
+        if (!cancelled) {
+          setIsCameraActive(true)
+        }
       } catch (error) {
         if (cancelled) return
         const message = error instanceof Error ? error.message : 'Akses kamera gagal.'
@@ -107,6 +131,7 @@ export default function AdminScanPage() {
     }
 
     startScannerRef.current = startScanner
+
     return () => {
       cancelled = true
       const stopScanner = async () => {
@@ -128,8 +153,7 @@ export default function AdminScanPage() {
     const { data } = await supabase.from('acara').select('*').order('tanggal', { ascending: true })
     if (data && data.length > 0) {
       setAcaraList(data)
-      
-      // Pilih otomatis acara pertama yang tanggalnya belum lewat
+
       const today = new Date().toISOString().split('T')[0]
       const validAcara = data.find((a) => a.tanggal >= today)
       if (validAcara) {
@@ -149,19 +173,16 @@ export default function AdminScanPage() {
     if (data) setGenerusList(data)
   }
 
-  // Ambil daftar unik kelompok secara otomatis dari data generus
   const kelompokOptions = Array.from(new Set(generusList.map((g) => g.kelompok))).filter(Boolean)
 
-  // Filter daftar generus berdasarkan kelompok yang dipilih
   const filteredGenerusList = selectedKelompokFilter
     ? generusList.filter((g) => g.kelompok === selectedKelompokFilter)
     : generusList
 
-  // Reset Semua Form Input Manual
   const resetForm = () => {
     setSelectedGenerusId('')
     setNamaBaru('')
-    setKelompokBaru('Gonjen 1')
+    setKelompokBaru('GONJEN 1')
     setJkBaru('Laki-laki')
     setKelasBaru('Pra Remaja')
   }
@@ -193,14 +214,15 @@ export default function AdminScanPage() {
     return Array.from(candidates).filter(Boolean)
   }
 
-  // Logika Pemrosesan QR Code
   async function handleProcessPresensiByQR(rawCode: string) {
     if (isProcessing.current) return
     isProcessing.current = true
 
     if (!selectedAcara) {
       showToast('Pilih acara terlebih dahulu!', 'error')
-      setTimeout(() => { isProcessing.current = false }, 2000)
+      setTimeout(() => {
+        isProcessing.current = false
+      }, 2000)
       return
     }
 
@@ -221,7 +243,11 @@ export default function AdminScanPage() {
         break
       }
 
-      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(candidate)) {
+      if (
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+          candidate
+        )
+      ) {
         const idResult = await supabase
           .from('generus')
           .select('id, nama')
@@ -238,7 +264,9 @@ export default function AdminScanPage() {
 
     if (!gen) {
       const manualPanitiaCandidates = candidates.filter((candidate) =>
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(candidate)
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+          candidate
+        )
       )
 
       for (const candidate of manualPanitiaCandidates) {
@@ -251,8 +279,13 @@ export default function AdminScanPage() {
           .maybeSingle()
 
         if (manualPanitiaResult.data?.nama_manual) {
-          showToast('Panitia Non Generus tidak perlu scan. Data ini tidak masuk rekap.', 'error')
-          setTimeout(() => { isProcessing.current = false }, 2500)
+          showToast(
+            'Panitia Non Generus tidak perlu scan. Data ini tidak masuk rekap.',
+            'error'
+          )
+          setTimeout(() => {
+            isProcessing.current = false
+          }, 2500)
           return
         }
       }
@@ -285,7 +318,8 @@ export default function AdminScanPage() {
       const decodedText = await scanner.scanFile(imageFile, true)
       await handleProcessPresensiByQR(decodedText)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'QR Code tidak ditemukan pada gambar.'
+      const message =
+        error instanceof Error ? error.message : 'QR Code tidak ditemukan pada gambar.'
       setCameraError(`Gagal membaca gambar: ${message}`)
     } finally {
       setScanningImage(false)
@@ -299,7 +333,6 @@ export default function AdminScanPage() {
       return
     }
 
-    // Jika kamera sedang aktif, tombol berfungsi sebagai Stop Kamera
     if (isCameraActive) {
       try {
         if (scannerRef.current?.isScanning) {
@@ -323,11 +356,12 @@ export default function AdminScanPage() {
       }
       setIsCameraActive(true)
     } catch (error) {
-      const message = error instanceof DOMException && error.name === 'NotAllowedError'
-        ? 'Izin kamera ditolak. Buka pengaturan situs/browser lalu izinkan kamera.'
-        : error instanceof Error
-          ? error.message
-          : 'Akses kamera gagal.'
+      const message =
+        error instanceof DOMException && error.name === 'NotAllowedError'
+          ? 'Izin kamera ditolak. Buka pengaturan situs/browser lalu izinkan kamera.'
+          : error instanceof Error
+            ? error.message
+            : 'Akses kamera gagal.'
       setCameraError(
         `${message} Untuk development, gunakan http://localhost atau HTTPS. HTTP melalui alamat IP/LAN diblokir browser.`
       )
@@ -337,8 +371,11 @@ export default function AdminScanPage() {
     }
   }
 
-  // Submit Presensi
-  async function submitPresensi(generusId: string, nama: string, metode: 'QR Scan' | 'Manual Admin') {
+  async function submitPresensi(
+    generusId: string,
+    nama: string,
+    metode: 'QR Scan' | 'Manual Admin'
+  ) {
     const { data: existing } = await supabase
       .from('presensi')
       .select('id')
@@ -356,7 +393,7 @@ export default function AdminScanPage() {
       generus_id: generusId,
       acara_id: selectedAcara,
       status: 'Hadir',
-      metode: metode
+      metode: metode,
     })
 
     if (error) {
@@ -367,7 +404,6 @@ export default function AdminScanPage() {
     }
   }
 
-  // Submit Manual Data Ada
   const handleManualAdaSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedAcara || !selectedGenerusId) return
@@ -375,7 +411,6 @@ export default function AdminScanPage() {
     if (gen) await submitPresensi(gen.id, gen.nama, 'Manual Admin')
   }
 
-  // Submit Manual Data Baru
   const handleManualBaruSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedAcara) return
@@ -389,7 +424,7 @@ export default function AdminScanPage() {
         kelompok: kelompokBaru,
         jenis_kelamin: jkBaru,
         kelas: kelasBaru,
-        qr_code_id: generatedQr
+        qr_code_id: generatedQr,
       })
       .select()
       .single()
@@ -403,261 +438,364 @@ export default function AdminScanPage() {
     await submitPresensi(newGen.id, newGen.nama, 'Manual Admin')
   }
 
-  // Mendapatkan tanggal hari ini (format YYYY-MM-DD) untuk pembanding
   const today = new Date().toISOString().split('T')[0]
+  const activeAcaraObj = acaraList.find((a) => a.id === selectedAcara)
 
   return (
-    <div className="max-w-6xl mx-auto p-4 space-y-6 relative">
-      
-      {/* Toast Popup Notification Floating */}
-      {toast.show && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md transition-all duration-300">
-          <div
-            className={`p-4 rounded-2xl shadow-xl border flex items-center justify-between gap-3 text-white ${
-              toast.type === 'success' ? 'bg-emerald-600 border-emerald-500' : 'bg-red-600 border-red-500'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
-              {toast.type === 'success' ? (
-                <CheckCircle2 className="w-5 h-5 shrink-0" />
-              ) : (
-                <AlertCircle className="w-5 h-5 shrink-0" />
-              )}
-              <span>{toast.text}</span>
-            </div>
-            <button onClick={() => setToast({ ...toast, show: false })} className="p-1 hover:bg-white/20 rounded-lg">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Bagian Pilihan Acara */}
-      <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100">
-        <label className="flex items-center gap-2 text-lg font-bold text-gray-800 mb-3">
-          <Calendar className="w-5 h-5 text-blue-600" />
-          Pilih Acara Presensi:
-        </label>
-        <select
-          value={selectedAcara}
-          onChange={(e) => setSelectedAcara(e.target.value)}
-          className="w-full p-3 border rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-blue-500 font-medium text-sm sm:text-base outline-none"
-        >
-          <option value="">-- Pilih Acara Aktif --</option>
-          {acaraList.map((a) => {
-            const isPast = a.tanggal < today
-            return (
-              <option 
-                key={a.id} 
-                value={a.id} 
-                disabled={isPast}
-                className={isPast ? "text-gray-400 bg-gray-100" : ""}
-              >
-                {a.nama_acara} - {a.tanggal} ({a.lokasi}) {isPast ? "(Sudah Lewat)" : ""}
-              </option>
-            )
-          })}
-        </select>
-      </div>
-
-      {/* Layout Grid 2 Kolom */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        {/* Kolom A: Kamera QR */}
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 flex flex-col items-center">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-gray-800 mb-4">
-            <Camera className="w-5 h-5 text-blue-600" />
-            Kolom A: Pemindai Kamera QR Code
-          </h2>
-          {!selectedAcara ? (
-            <div className="h-64 flex items-center justify-center text-gray-400 text-center text-sm">
-              Pilih acara di atas untuk mengaktifkan scanner kamera.
-            </div>
-          ) : (
-            <>
-              <div id="reader" className="w-full"></div>
+    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col">
+      <div className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 relative">
+        {/* Toast Popup Notification Floating */}
+        {toast.show && (
+          <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md transition-all duration-300">
+            <div
+              className={`p-4 rounded-2xl shadow-2xl border flex items-center justify-between gap-3 text-white backdrop-blur-md ${
+                toast.type === 'success'
+                  ? 'bg-emerald-600/95 border-emerald-400/40'
+                  : 'bg-rose-600/95 border-rose-400/40'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+                {toast.type === 'success' ? (
+                  <CheckCircle2 className="w-5 h-5 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-5 h-5 shrink-0" />
+                )}
+                <span>{toast.text}</span>
+              </div>
               <button
                 type="button"
-                onClick={requestCameraAccess}
-                disabled={requestingCamera || scanningImage}
-                className={`mt-4 flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:bg-gray-300 ${
-                  isCameraActive ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
+                onClick={() => setToast({ ...toast, show: false })}
+                className="p-1 hover:bg-white/20 rounded-lg transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Bagian Pilihan & Info Acara Aktif */}
+        <section className="bg-[#0f172a] p-5 sm:p-6 rounded-2xl shadow-xl shadow-black/25 border border-slate-800/80">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="flex-1">
+              <label className="flex items-center gap-2 text-sm font-semibold text-slate-200 mb-2">
+                <Calendar className="w-4 h-4 text-emerald-400" />
+                Acara Presensi Aktif
+              </label>
+              <select
+                value={selectedAcara}
+                onChange={(e) => setSelectedAcara(e.target.value)}
+                className="w-full p-3 border border-slate-700/80 rounded-xl bg-[#090d16] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 font-medium text-sm outline-none transition"
+              >
+                <option value="">-- Pilih Acara Aktif --</option>
+                {acaraList.map((a) => {
+                  const isPast = a.tanggal < today
+                  return (
+                    <option
+                      key={a.id}
+                      value={a.id}
+                      disabled={isPast}
+                      className={
+                        isPast ? 'text-slate-500 bg-slate-900' : 'bg-[#090d16] text-slate-100'
+                      }
+                    >
+                      {a.nama_acara} - {a.tanggal} ({a.lokasi}) {isPast ? '(Sudah Lewat)' : ''}
+                    </option>
+                  )
+                })}
+              </select>
+            </div>
+
+            {activeAcaraObj && (
+              <div className="lg:max-w-xs w-full rounded-xl bg-[#090d16] border border-slate-800/90 px-4 py-3 flex flex-col justify-center">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Sedang Berlangsung</span>
+                </div>
+                <p className="text-sm font-bold text-white truncate mt-1">
+                  {activeAcaraObj.nama_acara}
+                </p>
+                <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-1">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-slate-500" />
+                    {activeAcaraObj.tanggal}
+                  </span>
+                  <span className="flex items-center gap-1 truncate">
+                    <MapPin className="w-3 h-3 text-slate-500" />
+                    {activeAcaraObj.lokasi}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Layout Grid 2 Kolom: Scan QR & Input Manual */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Panel Scan QR */}
+          <section className="lg:col-span-6 bg-[#0f172a] p-6 rounded-2xl shadow-xl shadow-black/25 border border-slate-800/80 flex flex-col">
+            <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800/80">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                  <ScanLine className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-white leading-snug">
+                    Pindai QR Generus
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Arahkan QR ke kamera atau pilih file gambar QR
+                  </p>
+                </div>
+              </div>
+
+              {selectedAcara && (
+                <span
+                  className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${
+                    isCameraActive
+                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                      : 'bg-slate-800/80 text-slate-400 border-slate-700'
+                  }`}
+                >
+                  {isCameraActive ? 'Kamera Aktif' : 'Siap Scan'}
+                </span>
+              )}
+            </div>
+
+            {!selectedAcara ? (
+              <div className="min-h-[260px] rounded-xl bg-[#090d16] border border-dashed border-slate-800 flex flex-col items-center justify-center text-slate-400 text-center text-sm p-6">
+                <QrCode className="w-10 h-10 text-slate-600 mb-3" />
+                <p className="font-medium text-slate-300">Belum ada acara dipilih</p>
+                <p className="text-xs text-slate-500 mt-1">
+                  Pilih acara presensi terlebih dahulu untuk mengaktifkan pemindai QR.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="rounded-xl overflow-hidden bg-[#090d16] border border-slate-800 min-h-[230px] flex items-center justify-center">
+                  <div id="reader" className="w-full" />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={requestCameraAccess}
+                    disabled={requestingCamera || scanningImage}
+                    className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500 ${
+                      isCameraActive
+                        ? 'bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-950/40'
+                        : 'bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-950/40'
+                    }`}
+                  >
+                    {isCameraActive ? (
+                      <Square className="h-4 w-4" />
+                    ) : (
+                      <Camera className="h-4 w-4" />
+                    )}
+                    {requestingCamera
+                      ? 'Mengakses...'
+                      : isCameraActive
+                        ? 'Matikan Kamera'
+                        : 'Aktifkan Kamera'}
+                  </button>
+
+                  <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-[#090d16] px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-300">
+                    <ImageIcon className="h-4 w-4 text-emerald-400" />
+                    {scanningImage ? 'Memproses...' : 'Unggah Gambar QR'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageScan}
+                      disabled={scanningImage}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+
+                {cameraError && (
+                  <p className="rounded-xl bg-rose-500/10 border border-rose-500/25 p-3 text-xs text-rose-300 leading-relaxed">
+                    {cameraError}
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* Panel Input Manual */}
+          <section className="lg:col-span-6 bg-[#0f172a] p-6 rounded-2xl shadow-xl shadow-black/25 border border-slate-800/80">
+            <div className="flex items-center gap-3 pb-4 mb-5 border-b border-slate-800/80">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                <ClipboardCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-white leading-snug">
+                  Input Presensi Manual
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Pilih generus terdaftar atau tambahkan peserta baru
+                </p>
+              </div>
+            </div>
+
+            {/* Mode Input */}
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#090d16] border border-slate-800 mb-6 text-xs sm:text-sm">
+              <button
+                type="button"
+                onClick={() => setActiveTab('ada')}
+                className={`py-2.5 px-3 font-medium rounded-lg flex items-center justify-center gap-2 transition ${
+                  activeTab === 'ada'
+                    ? 'bg-emerald-600/20 text-emerald-400 border border-emerald-500/30'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <Camera className="h-4 w-4" />
-                {requestingCamera 
-                  ? 'Meminta akses kamera...' 
-                  : isCameraActive 
-                    ? 'Stop Kamera' 
-                    : 'Izinkan Akses Kamera'}
+                <UserCheck className="w-4 h-4" /> Data Terdaftar
               </button>
-              <label className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-100">
-                <ImageIcon className="h-4 w-4" />
-                {scanningImage ? 'Membaca gambar...' : 'Scan QR dari Gambar'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageScan}
-                  disabled={scanningImage}
-                  className="sr-only"
-                />
-              </label>
-              {cameraError && (
-                <p className="mt-4 rounded-lg bg-red-50 p-3 text-center text-xs text-red-700">
-                  {cameraError}
-                </p>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Kolom B: Presensi Manual */}
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100">
-          <h2 className="text-lg font-bold text-gray-800 mb-4">Kolom B: Presensi Manual</h2>
-
-          {/* Toggle Tab */}
-          <div className="flex border-b mb-6 text-sm">
-            <button
-              onClick={() => setActiveTab('ada')}
-              className={`flex-1 py-2 font-medium flex items-center justify-center gap-2 border-b-2 ${
-                activeTab === 'ada' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500'
-              }`}
-            >
-              <UserCheck className="w-4 h-4" /> Pilih Data Ada
-            </button>
-            <button
-              onClick={() => setActiveTab('baru')}
-              className={`flex-1 py-2 font-medium flex items-center justify-center gap-2 border-b-2 ${
-                activeTab === 'baru' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500'
-              }`}
-            >
-              <UserPlus className="w-4 h-4" /> + Generus Baru
-            </button>
-          </div>
-
-          {/* Tab 1: Data Ada */}
-          {activeTab === 'ada' && (
-            <form onSubmit={handleManualAdaSubmit} className="space-y-4">
-              
-              {/* Filter Pilih Kelompok */}
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium mb-1 text-slate-700">
-                  <Filter className="w-3.5 h-3.5 text-blue-600" /> Filter Kelompok
-                </label>
-                <select
-                  value={selectedKelompokFilter}
-                  onChange={(e) => {
-                    setSelectedKelompokFilter(e.target.value)
-                    setSelectedGenerusId('') // Reset pilihan nama jika kelompok berganti
-                  }}
-                  className="w-full p-2.5 border rounded-lg text-xs sm:text-sm bg-gray-50 focus:bg-white outline-none"
-                  disabled={!selectedAcara}
-                >
-                  <option value="">-- Semua Kelompok --</option>
-                  {kelompokOptions.map((kel) => (
-                    <option key={kel} value={kel}>
-                      {kel}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Dropdown Pilih Nama (Tersaring berdasarkan kelompok) */}
-              <div>
-                <label className="block text-sm font-medium mb-1 text-slate-700">Cari Nama Generus</label>
-                <select
-                  value={selectedGenerusId}
-                  onChange={(e) => setSelectedGenerusId(e.target.value)}
-                  className="w-full p-2.5 border rounded-lg text-xs sm:text-sm bg-white outline-none"
-                  disabled={!selectedAcara}
-                >
-                  <option value="">-- Pilih Generus --</option>
-                  {filteredGenerusList.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.nama}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
               <button
-                type="submit"
-                disabled={!selectedAcara || !selectedGenerusId}
-                className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:bg-gray-300 text-xs sm:text-sm transition"
+                type="button"
+                onClick={() => setActiveTab('baru')}
+                className={`py-2.5 px-3 font-medium rounded-lg flex items-center justify-center gap-2 transition ${
+                  activeTab === 'baru'
+                    ? 'bg-emerald-600/20 text-emerald-400 border border-emerald-500/30'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
               >
-                Submit Presensi
+                <UserPlus className="w-4 h-4" /> Generus Baru
               </button>
-            </form>
-          )}
+            </div>
 
-          {/* Tab 2: Data Baru */}
-          {activeTab === 'baru' && (
-            <form onSubmit={handleManualBaruSubmit} className="space-y-3 text-xs sm:text-sm">
-              <div>
-                <label className="block font-medium text-slate-700 mb-1">Nama Lengkap</label>
-                <input
-                  type="text"
-                  placeholder="Masukkan Nama Lengkap"
-                  value={namaBaru}
-                  onChange={(e) => setNamaBaru(e.target.value)}
-                  required
-                  className="w-full p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
+            {/* Mode 1: Data Terdaftar */}
+            {activeTab === 'ada' && (
+              <form onSubmit={handleManualAdaSubmit} className="space-y-4">
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Kelompok</label>
+                  <label className="flex items-center gap-1.5 text-sm font-medium mb-1.5 text-slate-300">
+                    <Filter className="w-3.5 h-3.5 text-emerald-400" /> Kelompok
+                  </label>
                   <select
-                    value={kelompokBaru}
-                    onChange={(e) => setKelompokBaru(e.target.value)}
-                    className="w-full p-2.5 border rounded-lg outline-none bg-white"
+                    value={selectedKelompokFilter}
+                    onChange={(e) => {
+                      setSelectedKelompokFilter(e.target.value)
+                      setSelectedGenerusId('')
+                    }}
+                    className="w-full p-3 border border-slate-700/80 rounded-xl text-xs sm:text-sm bg-[#090d16] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition"
+                    disabled={!selectedAcara}
                   >
-                    <option value="GONJEN 1">GONJEN 1</option>
-                    <option value="GONJEN 2">GONJEN 2</option>
-                    <option value="KEMBARAN">KEMBARAN</option>
-                    <option value="SEMBUNG">SEMBUNG</option>
+                    <option value="">-- Semua Kelompok --</option>
+                    {kelompokOptions.map((kel) => (
+                      <option key={kel} value={kel}>
+                        {kel}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Jenis Kelamin</label>
+                  <label className="block text-sm font-medium mb-1.5 text-slate-300">
+                    Nama Generus
+                  </label>
                   <select
-                    value={jkBaru}
-                    onChange={(e) => setJkBaru(e.target.value as 'Laki-laki' | 'Perempuan')}
-                    className="w-full p-2.5 border rounded-lg outline-none bg-white"
+                    value={selectedGenerusId}
+                    onChange={(e) => setSelectedGenerusId(e.target.value)}
+                    className="w-full p-3 border border-slate-700/80 rounded-xl text-xs sm:text-sm bg-[#090d16] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition"
+                    disabled={!selectedAcara}
                   >
-                    <option value="Laki-laki">Laki-laki</option>
-                    <option value="Perempuan">Perempuan</option>
+                    <option value="">-- Pilih Nama Generus --</option>
+                    {filteredGenerusList.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.nama} {g.kelompok ? `(${g.kelompok})` : ''}
+                      </option>
+                    ))}
                   </select>
                 </div>
-              </div>
 
-              <div>
-                <label className="block font-medium text-slate-700 mb-1">Kelas / Usia</label>
-                <select
-                  value={kelasBaru}
-                  onChange={(e) => setKelasBaru(e.target.value)}
-                  className="w-full p-2.5 border rounded-lg outline-none bg-white"
+                <button
+                  type="submit"
+                  disabled={!selectedAcara || !selectedGenerusId}
+                  className="w-full py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-xs sm:text-sm transition shadow-lg shadow-emerald-950/40 disabled:shadow-none"
                 >
-                  <option value="Pra Remaja">Pra Remaja</option>
-                  <option value="Remaja">Remaja</option>
-                  <option value="Pra Nikah">Pra Nikah</option>
-                  <option value="Mandiri">Mandiri</option>
-                </select>
-              </div>
+                  Catat Kehadiran
+                </button>
+              </form>
+            )}
 
-              <button
-                type="submit"
-                disabled={!selectedAcara}
-                className="w-full py-2.5 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 disabled:bg-gray-300 transition mt-2"
-              >
-                Simpan & Catat Presensi
-              </button>
-            </form>
-          )}
+            {/* Mode 2: Generus Baru */}
+            {activeTab === 'baru' && (
+              <form onSubmit={handleManualBaruSubmit} className="space-y-3.5 text-xs sm:text-sm">
+                <div>
+                  <label className="block font-medium text-slate-300 mb-1.5">
+                    Nama Lengkap
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Contoh: Ahmad Fauzi"
+                    value={namaBaru}
+                    onChange={(e) => setNamaBaru(e.target.value)}
+                    required
+                    className="w-full p-3 border border-slate-700/80 rounded-xl bg-[#090d16] text-slate-100 placeholder:text-slate-500 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-medium text-slate-300 mb-1.5">Kelompok</label>
+                    <select
+                      value={kelompokBaru}
+                      onChange={(e) => setKelompokBaru(e.target.value)}
+                      className="w-full p-3 border border-slate-700/80 rounded-xl outline-none bg-[#090d16] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                    >
+                      <option value="GONJEN 1">GONJEN 1</option>
+                      <option value="GONJEN 2">GONJEN 2</option>
+                      <option value="KEMBARAN">KEMBARAN</option>
+                      <option value="SEMBUNG">SEMBUNG</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-medium text-slate-300 mb-1.5">
+                      Jenis Kelamin
+                    </label>
+                    <select
+                      value={jkBaru}
+                      onChange={(e) =>
+                        setJkBaru(e.target.value as 'Laki-laki' | 'Perempuan')
+                      }
+                      className="w-full p-3 border border-slate-700/80 rounded-xl outline-none bg-[#090d16] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                    >
+                      <option value="Laki-laki">Laki-laki</option>
+                      <option value="Perempuan">Perempuan</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-medium text-slate-300 mb-1.5">Kelas / Usia</label>
+                  <select
+                    value={kelasBaru}
+                    onChange={(e) => setKelasBaru(e.target.value)}
+                    className="w-full p-3 border border-slate-700/80 rounded-xl outline-none bg-[#090d16] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                  >
+                    <option value="Pra Remaja">Pra Remaja</option>
+                    <option value="Remaja">Remaja</option>
+                    <option value="Pra Nikah">Pra Nikah</option>
+                    <option value="Mandiri">Mandiri</option>
+                  </select>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!selectedAcara}
+                  className="w-full py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 transition mt-2 shadow-lg shadow-emerald-950/40 disabled:shadow-none"
+                >
+                  Daftarkan & Catat Hadir
+                </button>
+              </form>
+            )}
+          </section>
         </div>
       </div>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
+        Panel Admin • Generus Tamantirto 2026
+      </footer>
     </div>
   )
 }
