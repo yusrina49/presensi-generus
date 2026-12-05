@@ -69,7 +69,6 @@ export default function AdminRekapEditPage() {
   const [searchQuery, setSearchQuery] = useState('')
 
   const [loading, setLoading] = useState(false)
-  const [savingId, setSavingId] = useState<string | null>(null)
   const [savingAll, setSavingAll] = useState(false)
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
@@ -147,7 +146,6 @@ export default function AdminRekapEditPage() {
     })
   }, [presensiMap, savedPresensiMap])
 
-  // Peringatan saat menutup / me-refresh tab jika ada perubahan belum disimpan
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (unsavedIds.length > 0) {
@@ -234,50 +232,6 @@ export default function AdminRekapEditPage() {
   const handleResetDraft = () => {
     setPresensiMap(clonePresensiMap(savedPresensiMap))
     setFeedbackMsg(null)
-  }
-
-  const handleSavePresensi = async (generusId: string) => {
-    if (!selectedAcara) return
-    setSavingId(generusId)
-    setFeedbackMsg(null)
-
-    const item = presensiMap[generusId]
-    if (!item) {
-      setSavingId(null)
-      return
-    }
-
-    if (item.status === 'Alpa / Belum Presensi') {
-      if (item.id) {
-        const { error } = await supabase.from('presensi').delete().eq('id', item.id)
-        if (error) {
-          setFeedbackMsg({ type: 'error', text: `Gagal menghapus presensi: ${error.message}` })
-        } else {
-          setFeedbackMsg({ type: 'success', text: 'Status dikembalikan ke Alpa / Belum Presensi.' })
-          await fetchRekapData()
-        }
-      }
-    } else {
-      const { error } = await supabase.from('presensi').upsert(
-        {
-          generus_id: generusId,
-          acara_id: selectedAcara,
-          status: item.status,
-          alasan: item.status === 'Izin' ? item.alasan.trim() || null : null,
-          metode: 'Manual Admin',
-        },
-        { onConflict: 'generus_id, acara_id' }
-      )
-
-      if (error) {
-        setFeedbackMsg({ type: 'error', text: `Gagal menyimpan presensi: ${error.message}` })
-      } else {
-        setFeedbackMsg({ type: 'success', text: 'Data presensi berhasil disimpan.' })
-        await fetchRekapData()
-      }
-    }
-
-    setSavingId(null)
   }
 
   const handleSaveAllChanges = async () => {
@@ -617,7 +571,7 @@ export default function AdminRekapEditPage() {
                     return (
                       <div
                         key={g.id}
-                        className={`p-4 space-y-3 ${isEdited ? 'bg-amber-50/60' : 'bg-white'}`}
+                        className={`p-4 space-y-2.5 ${isEdited ? 'bg-amber-50/60' : 'bg-white'}`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
@@ -661,18 +615,6 @@ export default function AdminRekapEditPage() {
                             className="w-full p-2.5 border rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500"
                           />
                         )}
-
-                        <div className="flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => handleSavePresensi(g.id)}
-                            disabled={savingId === g.id || !isEdited}
-                            className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <Save className="w-3.5 h-3.5" />
-                            {savingId === g.id ? 'Menyimpan...' : 'Simpan Baris'}
-                          </button>
-                        </div>
                       </div>
                     )
                   })
@@ -684,17 +626,16 @@ export default function AdminRekapEditPage() {
                 <table className="w-full text-left text-sm border-collapse">
                   <thead className="bg-gray-50 border-b text-xs uppercase text-gray-700 font-bold">
                     <tr>
-                      <th className="p-3">NAMA GENERUS</th>
-                      <th className="p-3">KELOMPOK / KELAS</th>
-                      <th className="p-3 min-w-[200px]">STATUS PRESENSI</th>
-                      <th className="p-3 min-w-[180px]">ALASAN (JIKA IZIN)</th>
-                      <th className="p-3 text-center">AKSI</th>
+                      <th className="p-3 w-[32%]">NAMA GENERUS</th>
+                      <th className="p-3 w-[20%]">KELOMPOK / KELAS</th>
+                      <th className="p-3 w-[23%] min-w-[200px]">STATUS PRESENSI</th>
+                      <th className="p-3 w-[25%] min-w-[180px]">ALASAN (JIKA IZIN)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {filteredGenerus.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="p-8 text-center text-gray-400 text-sm">
+                        <td colSpan={4} className="p-8 text-center text-gray-400 text-sm">
                           Tidak ada data generus yang sesuai dengan filter.
                         </td>
                       </tr>
@@ -767,18 +708,6 @@ export default function AdminRekapEditPage() {
                               ) : (
                                 <span className="text-xs text-gray-400 italic">-</span>
                               )}
-                            </td>
-                            <td className="p-3 text-center whitespace-nowrap">
-                              <button
-                                type="button"
-                                onClick={() => handleSavePresensi(g.id)}
-                                disabled={savingId === g.id || !isEdited}
-                                className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-40 inline-flex items-center gap-1 text-xs font-medium cursor-pointer"
-                                title={isEdited ? 'Simpan Baris Ini' : 'Tidak Ada Perubahan'}
-                              >
-                                <Save className="w-3.5 h-3.5" />
-                                <span>{savingId === g.id ? 'Menyimpan...' : 'Simpan'}</span>
-                              </button>
                             </td>
                           </tr>
                         )
