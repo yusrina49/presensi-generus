@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   AlertCircle,
   RotateCcw,
+  UserCheck,
 } from 'lucide-react'
 
 interface Generus {
@@ -63,6 +64,9 @@ const normalizeStatusSambung = (value: unknown): 'Mukim' | 'Sambang' => {
   return 'Mukim'
 }
 
+const makeDuplicateKey = (nama: string, kelompok: string) =>
+  `${toExcelText(nama).toLowerCase()}||${toExcelText(kelompok).toUpperCase()}`
+
 const generateQrCode = () =>
   `GEN-${Math.floor(1000 + Math.random() * 9000)}-${Math.random().toString(36).substring(2, 4).toUpperCase()}`
 
@@ -95,8 +99,12 @@ export default function AdminGenerusPage() {
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedKelompok, setSelectedKelompok] = useState('Semua Kelompok')
-  const [selectedStatusSambung, setSelectedStatusSambung] = useState('Semua Status')
+  const [selectedJenisKelamin, setSelectedJenisKelamin] = useState('Semua Gender')
   const [selectedKelasChip, setSelectedKelasChip] = useState<string>('')
+
+  // Seleksi banyak data untuk hapus massal
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [deletingBulk, setDeletingBulk] = useState(false)
 
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isImportModalOpen, setIsImportModalOpen] = useState(false)
@@ -127,7 +135,7 @@ export default function AdminGenerusPage() {
     setToast({ show: true, text, type })
     setTimeout(() => {
       setToast({ show: false, text: '', type: 'success' })
-    }, 3200)
+    }, 3600)
   }
 
   useEffect(() => {
@@ -141,7 +149,10 @@ export default function AdminGenerusPage() {
     if (error) {
       showToast(`Gagal memuat data generus: ${error.message}`, 'error')
     } else if (data) {
-      setGenerusList(sortGenerus(data as Generus[]))
+      const sorted = sortGenerus(data as Generus[])
+      setGenerusList(sorted)
+      const validIds = new Set(sorted.map((item) => item.id).filter(Boolean) as string[])
+      setSelectedIds((prev) => prev.filter((id) => validIds.has(id)))
     }
     setLoading(false)
   }
@@ -208,7 +219,27 @@ export default function AdminGenerusPage() {
       showToast(`Gagal menghapus data: ${error.message}`, 'error')
     } else {
       showToast(`${nama} berhasil dihapus.`, 'success')
+      setSelectedIds((prev) => prev.filter((item) => item !== id))
       await fetchGenerus()
+    }
+  }
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0 || deletingBulk) return
+    if (!confirm(`Hapus ${selectedIds.length} data generus yang dipilih sekaligus?`)) return
+
+    setDeletingBulk(true)
+    try {
+      const { error } = await supabase.from('generus').delete().in('id', selectedIds)
+      if (error) {
+        showToast(`Gagal menghapus data terpilih: ${error.message}`, 'error')
+      } else {
+        showToast(`${selectedIds.length} data generus berhasil dihapus.`, 'success')
+        setSelectedIds([])
+        await fetchGenerus()
+      }
+    } finally {
+      setDeletingBulk(false)
     }
   }
 
@@ -249,12 +280,12 @@ export default function AdminGenerusPage() {
     const q = searchQuery.trim().toLowerCase()
     return generusList.filter((g) => {
       const kel = toExcelText(g.kelompok).toUpperCase()
-      const status = g.status_sambung || 'Mukim'
+      const gender = normalizeJenisKelamin(g.jenis_kelamin)
       const kelas = toExcelText(g.kelas)
 
       const matchKelompok = selectedKelompok === 'Semua Kelompok' || kel === selectedKelompok
-      const matchStatus =
-        selectedStatusSambung === 'Semua Status' || status === selectedStatusSambung
+      const matchGender =
+        selectedJenisKelamin === 'Semua Gender' || gender === selectedJenisKelamin
       const matchKelasChip = !selectedKelasChip || (kelas || 'Lainnya') === selectedKelasChip
       const matchSearch =
         !q ||
@@ -262,9 +293,33 @@ export default function AdminGenerusPage() {
         kelas.toLowerCase().includes(q) ||
         kel.toLowerCase().includes(q)
 
-      return matchKelompok && matchStatus && matchKelasChip && matchSearch
+      return matchKelompok && matchGender && matchKelasChip && matchSearch
     })
-  }, [generusList, selectedKelompok, selectedStatusSambung, selectedKelasChip, searchQuery])
+  }, [generusList, selectedKelompok, selectedJenisKelamin, selectedKelasChip, searchQuery])
+
+  const visibleSelectableIds = useMemo(
+    () => filteredGenerus.map((item) => item.id).filter(Boolean) as string[],
+    [filteredGenerus]
+  )
+
+  const allVisibleSelected =
+    visibleSelectableIds.length > 0 &&
+    visibleSelectableIds.every((id) => selectedIds.includes(id))
+
+  const toggleSelectAllVisible = () => {
+    if (allVisibleSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !visibleSelectableIds.includes(id)))
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...visibleSelectableIds])))
+    }
+  }
+
+  const toggleSelectOne = (id?: string) => {
+    if (!id) return
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    )
+  }
 
   const handleExportExcel = () => {
     if (filteredGenerus.length === 0) {
@@ -329,49 +384,88 @@ export default function AdminGenerusPage() {
           return
         }
 
-        const formattedData = parsedData
-          .map((row) => {
-            const normalizedRow = Object.fromEntries(
-              Object.entries(row).map(([key, value]) => [normalizeExcelKey(key), value])
-            )
-            const nama = toExcelText(normalizedRow.nama || normalizedRow.namalengkap)
-            const jenisKelamin =
-              normalizedRow.jeniskelamin ||
-              normalizedRow.jeniskelaminlp ||
-              normalizedRow.jk ||
-              normalizedRow.gender
-            const statusSambung =
-              normalizedRow.statussambung || normalizedRow.status || normalizedRow.sambung
-            const rawQr = toExcelText(
-              normalizedRow.qrcodeid || normalizedRow.qrcode || normalizedRow.kodeqr
-            )
+        // Ambil data terbaru langsung dari database untuk memastikan anti-duplikat akurat
+        const { data: latestGenerus } = await supabase
+          .from('generus')
+          .select('nama, kelompok')
 
-            return {
-              nama,
-              kelompok: toExcelText(normalizedRow.kelompok, 'GONJEN 1').toUpperCase(),
-              jenis_kelamin: normalizeJenisKelamin(jenisKelamin),
-              kelas: toExcelText(
-                normalizedRow.kelas || normalizedRow.kelastingkat,
-                'Pra Remaja'
-              ),
-              status_sambung: normalizeStatusSambung(statusSambung),
-              qr_code_id: rawQr || generateQrCode(),
-            }
+        const existingKeys = new Set(
+          (latestGenerus || generusList).map((item) =>
+            makeDuplicateKey(item.nama || '', item.kelompok || '')
+          )
+        )
+
+        let skippedCount = 0
+        const newRecords: Array<{
+          nama: string
+          kelompok: string
+          jenis_kelamin: 'Laki-laki' | 'Perempuan'
+          kelas: string
+          status_sambung: 'Mukim' | 'Sambang'
+          qr_code_id: string
+        }> = []
+
+        for (const row of parsedData) {
+          const normalizedRow = Object.fromEntries(
+            Object.entries(row).map(([key, value]) => [normalizeExcelKey(key), value])
+          )
+          const nama = toExcelText(normalizedRow.nama || normalizedRow.namalengkap)
+          if (!nama) continue
+
+          const kelompok = toExcelText(normalizedRow.kelompok, 'GONJEN 1').toUpperCase()
+          const key = makeDuplicateKey(nama, kelompok)
+
+          if (existingKeys.has(key)) {
+            skippedCount += 1
+            continue
+          }
+
+          existingKeys.add(key)
+
+          const jenisKelamin =
+            normalizedRow.jeniskelamin ||
+            normalizedRow.jeniskelaminlp ||
+            normalizedRow.jk ||
+            normalizedRow.gender
+          const statusSambung =
+            normalizedRow.statussambung || normalizedRow.status || normalizedRow.sambung
+          const rawQr = toExcelText(
+            normalizedRow.qrcodeid || normalizedRow.qrcode || normalizedRow.kodeqr
+          )
+
+          newRecords.push({
+            nama,
+            kelompok,
+            jenis_kelamin: normalizeJenisKelamin(jenisKelamin),
+            kelas: toExcelText(
+              normalizedRow.kelas || normalizedRow.kelastingkat,
+              'Pra Remaja'
+            ),
+            status_sambung: normalizeStatusSambung(statusSambung),
+            qr_code_id: rawQr || generateQrCode(),
           })
-          .filter((item) => item.nama !== '')
+        }
 
-        if (formattedData.length === 0) {
-          showToast('Tidak ada baris dengan nama generus yang valid.', 'error')
+        if (newRecords.length === 0) {
+          showToast(
+            skippedCount > 0
+              ? `Semua ${skippedCount} data sudah ada. Tidak ada data baru yang ditambahkan.`
+              : 'Tidak ada baris dengan nama generus yang valid.',
+            skippedCount > 0 ? 'success' : 'error'
+          )
+          setIsImportModalOpen(false)
+          setImportFile(null)
           setUploading(false)
           return
         }
 
-        const { error } = await supabase.from('generus').insert(formattedData)
+        const { error } = await supabase.from('generus').insert(newRecords)
 
         if (error) {
           showToast(`Gagal mengimpor data: ${error.message}`, 'error')
         } else {
-          showToast(`Berhasil mengimpor ${formattedData.length} data generus.`, 'success')
+          const skipInfo = skippedCount > 0 ? ` (${skippedCount} data duplikat dilewati)` : ''
+          showToast(`Berhasil menambah ${newRecords.length} data baru${skipInfo}.`, 'success')
           setIsImportModalOpen(false)
           setImportFile(null)
           await fetchGenerus()
@@ -390,7 +484,8 @@ export default function AdminGenerusPage() {
     setFormData({
       nama: '',
       kelompok: selectedKelompok !== 'Semua Kelompok' ? selectedKelompok : 'GONJEN 1',
-      jenis_kelamin: 'Laki-laki',
+      jenis_kelamin:
+        selectedJenisKelamin !== 'Semua Gender' ? selectedJenisKelamin : 'Laki-laki',
       kelas: 'Pra Remaja',
       status_sambung: 'Mukim',
     })
@@ -417,30 +512,32 @@ export default function AdminGenerusPage() {
   const resetFilters = () => {
     setSearchQuery('')
     setSelectedKelompok('Semua Kelompok')
-    setSelectedStatusSambung('Semua Status')
+    setSelectedJenisKelamin('Semua Gender')
     setSelectedKelasChip('')
   }
 
   const hasActiveFilters =
     Boolean(searchQuery.trim()) ||
     selectedKelompok !== 'Semua Kelompok' ||
-    selectedStatusSambung !== 'Semua Status' ||
+    selectedJenisKelamin !== 'Semua Gender' ||
     Boolean(selectedKelasChip)
 
   const totalGenerus = filteredGenerus.length
-  const totalMukim = filteredGenerus.filter(
-    (g) => (g.status_sambung || 'Mukim') === 'Mukim'
+  const totalLakiLaki = filteredGenerus.filter(
+    (g) => normalizeJenisKelamin(g.jenis_kelamin) === 'Laki-laki'
   ).length
-  const totalSambang = filteredGenerus.filter((g) => g.status_sambung === 'Sambang').length
+  const totalPerempuan = filteredGenerus.filter(
+    (g) => normalizeJenisKelamin(g.jenis_kelamin) === 'Perempuan'
+  ).length
 
   const rekapKelas = useMemo(() => {
     const baseList = generusList.filter((g) => {
       const kel = toExcelText(g.kelompok).toUpperCase()
-      const status = g.status_sambung || 'Mukim'
+      const gender = normalizeJenisKelamin(g.jenis_kelamin)
       const matchKelompok = selectedKelompok === 'Semua Kelompok' || kel === selectedKelompok
-      const matchStatus =
-        selectedStatusSambung === 'Semua Status' || status === selectedStatusSambung
-      return matchKelompok && matchStatus
+      const matchGender =
+        selectedJenisKelamin === 'Semua Gender' || gender === selectedJenisKelamin
+      return matchKelompok && matchGender
     })
 
     return baseList.reduce((acc, curr) => {
@@ -448,7 +545,7 @@ export default function AdminGenerusPage() {
       acc[k] = (acc[k] || 0) + 1
       return acc
     }, {} as Record<string, number>)
-  }, [generusList, selectedKelompok, selectedStatusSambung])
+  }, [generusList, selectedKelompok, selectedJenisKelamin])
 
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col">
@@ -489,7 +586,7 @@ export default function AdminGenerusPage() {
               Data Generus
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Kelola data anggota generus, status mukim/sambang, serta kode QR presensi.
+              Kelola data anggota generus, komposisi laki-laki & perempuan, serta kode QR presensi.
             </p>
           </div>
 
@@ -525,7 +622,7 @@ export default function AdminGenerusPage() {
           </div>
         </section>
 
-        {/* Ringkasan Statistik Utama */}
+        {/* Ringkasan Statistik: Total, Laki-laki, Perempuan */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
             <div>
@@ -542,24 +639,24 @@ export default function AdminGenerusPage() {
           <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
             <div>
               <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Mukim
+                Laki-laki
               </p>
-              <p className="text-2xl font-bold text-emerald-400 mt-1">{totalMukim}</p>
+              <p className="text-2xl font-bold text-sky-400 mt-1">{totalLakiLaki}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
-              <Users className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center">
+              <UserCheck className="w-5 h-5" />
             </div>
           </div>
 
           <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
             <div>
               <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Sambang
+                Perempuan
               </p>
-              <p className="text-2xl font-bold text-amber-400 mt-1">{totalSambang}</p>
+              <p className="text-2xl font-bold text-pink-400 mt-1">{totalPerempuan}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
-              <Users className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-xl bg-pink-500/10 border border-pink-500/20 text-pink-400 flex items-center justify-center">
+              <UserCheck className="w-5 h-5" />
             </div>
           </div>
         </section>
@@ -631,13 +728,13 @@ export default function AdminGenerusPage() {
             </div>
 
             <select
-              value={selectedStatusSambung}
-              onChange={(e) => setSelectedStatusSambung(e.target.value)}
+              value={selectedJenisKelamin}
+              onChange={(e) => setSelectedJenisKelamin(e.target.value)}
               className="flex-1 sm:flex-initial px-3 py-2.5 bg-[#090d16] border border-slate-700/80 rounded-xl text-xs sm:text-sm font-medium text-slate-200 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 cursor-pointer"
             >
-              <option value="Semua Status">Semua Status</option>
-              <option value="Mukim">Mukim</option>
-              <option value="Sambang">Sambang</option>
+              <option value="Semua Gender">Semua Gender</option>
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
             </select>
 
             {hasActiveFilters && (
@@ -652,17 +749,53 @@ export default function AdminGenerusPage() {
           </div>
         </section>
 
-        {/* Tabel Data Generus */}
+        {/* Bar Aksi Massal Saat Ada Data Terpilih */}
+        {selectedIds.length > 0 && (
+          <section className="bg-rose-950/35 border border-rose-500/35 px-4 py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs sm:text-sm font-semibold text-rose-200">
+              {selectedIds.length} data generus dipilih
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                className="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 text-slate-200 text-xs font-semibold transition cursor-pointer"
+              >
+                Batal Pilih
+              </button>
+              <button
+                type="button"
+                onClick={handleBulkDelete}
+                disabled={deletingBulk}
+                className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-lg shadow-rose-950/50 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {deletingBulk ? 'Menghapus...' : `Hapus Terpilih (${selectedIds.length})`}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* Tabel Data Generus dengan Sticky Header */}
         <section className="bg-[#0f172a] rounded-2xl border border-slate-800/80 shadow-xl shadow-black/25 overflow-hidden">
           <div className="px-5 py-3 border-b border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
             <span>Daftar Anggota Generus</span>
             <span>Menampilkan {filteredGenerus.length} data</span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="max-h-[600px] overflow-auto">
             <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-[#090d16]/80 border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-[#090d16] border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase tracking-wider shadow-sm">
+                <tr>
+                  <th className="py-3.5 pl-4 pr-2 w-10">
+                    <input
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      onChange={toggleSelectAllVisible}
+                      aria-label="Pilih semua data yang tampil"
+                      className="w-4 h-4 rounded border-slate-600 bg-[#0f172a] text-emerald-500 focus:ring-emerald-500 accent-emerald-500 cursor-pointer"
+                    />
+                  </th>
                   <th className="py-3.5 px-4">Nama Lengkap</th>
                   <th className="py-3.5 px-4">Kelompok</th>
                   <th className="py-3.5 px-4">Jenis Kelamin</th>
@@ -675,25 +808,39 @@ export default function AdminGenerusPage() {
               <tbody className="divide-y divide-slate-800/70 text-xs sm:text-sm">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-10 text-center text-slate-400 font-medium">
+                    <td colSpan={8} className="py-10 text-center text-slate-400 font-medium">
                       Memuat data generus...
                     </td>
                   </tr>
                 ) : filteredGenerus.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-10 text-center text-slate-400 font-medium">
+                    <td colSpan={8} className="py-10 text-center text-slate-400 font-medium">
                       Data tidak ditemukan.
                     </td>
                   </tr>
                 ) : (
                   filteredGenerus.map((item) => {
-                    const isFemale = item.jenis_kelamin?.toLowerCase().includes('perempuan')
+                    const isFemale = normalizeJenisKelamin(item.jenis_kelamin) === 'Perempuan'
                     const isSambang = item.status_sambung === 'Sambang'
+                    const isChecked = Boolean(item.id && selectedIds.includes(item.id))
+
                     return (
                       <tr
                         key={item.id || `${item.nama}-${item.kelompok}`}
-                        className="hover:bg-slate-800/40 transition"
+                        className={`transition ${
+                          isChecked ? 'bg-emerald-500/10' : 'hover:bg-slate-800/40'
+                        }`}
                       >
+                        <td className="py-3.5 pl-4 pr-2">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            disabled={!item.id}
+                            onChange={() => toggleSelectOne(item.id)}
+                            aria-label={`Pilih ${item.nama}`}
+                            className="w-4 h-4 rounded border-slate-600 bg-[#090d16] text-emerald-500 focus:ring-emerald-500 accent-emerald-500 cursor-pointer disabled:opacity-40"
+                          />
+                        </td>
                         <td className="py-3.5 px-4 font-semibold text-white">{item.nama}</td>
                         <td className="py-3.5 px-4 text-slate-300 font-medium">
                           <span className="px-2.5 py-1 bg-[#090d16] text-slate-200 border border-slate-700/80 rounded-lg text-xs">
@@ -708,7 +855,7 @@ export default function AdminGenerusPage() {
                                 : 'bg-sky-500/10 text-sky-300 border-sky-500/25'
                             }`}
                           >
-                            {item.jenis_kelamin}
+                            {normalizeJenisKelamin(item.jenis_kelamin)}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-slate-300 font-medium">
@@ -731,22 +878,24 @@ export default function AdminGenerusPage() {
                             (item.id ? item.id.slice(0, 6).toUpperCase() : '-')}
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                          <div className="flex items-center justify-center gap-1.5">
+                          <div className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#090d16] border border-slate-800 p-1">
                             <button
                               type="button"
                               onClick={() => openEditModal(item)}
-                              className="p-1.5 text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition cursor-pointer"
+                              className="px-2 py-1 text-emerald-400 hover:bg-emerald-500/15 rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer"
                               title="Edit"
                             >
-                              <Edit className="w-4 h-4" />
+                              <Edit className="w-3.5 h-3.5" />
+                              <span className="hidden xl:inline">Edit</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => item.id && handleDelete(item.id, item.nama)}
-                              className="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                              className="px-2 py-1 text-rose-400 hover:bg-rose-500/15 rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer"
                               title="Hapus"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span className="hidden xl:inline">Hapus</span>
                             </button>
                           </div>
                         </td>
@@ -902,8 +1051,8 @@ export default function AdminGenerusPage() {
 
             <div className="space-y-4 text-xs sm:text-sm">
               <p className="text-slate-400">
-                Gunakan template Excel resmi agar format kolom (termasuk status sambung) sesuai saat
-                diunggah.
+                Data dengan nama dan kelompok yang sudah terdaftar akan dilewati otomatis agar tidak
+                ganda.
               </p>
 
               <div className="border-2 border-dashed border-slate-700/80 p-6 rounded-2xl text-center bg-[#090d16]">
