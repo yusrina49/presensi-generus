@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import * as XLSX from 'xlsx'
 import {
@@ -16,9 +16,11 @@ import {
   Filter,
   Download,
   GraduationCap,
+  CheckCircle2,
+  AlertCircle,
+  RotateCcw,
 } from 'lucide-react'
 
-// Interface Data Generus
 interface Generus {
   id?: string
   nama: string
@@ -30,8 +32,9 @@ interface Generus {
   qr_code_id?: string
 }
 
-// Urutan prioritas kelompok kustom
 const KELOMPOK_ORDER = ['GONJEN 1', 'GONJEN 2', 'KEMBARAN', 'SEMBUNG']
+const KELOMPOK_OPTIONS = ['GONJEN 1', 'GONJEN 2', 'KEMBARAN', 'SEMBUNG']
+const KELAS_OPTIONS = ['Caberawit', 'Pra Remaja', 'Remaja', 'Pra Nikah', 'Mandiri']
 
 const normalizeExcelKey = (key: unknown) =>
   String(key ?? '')
@@ -44,58 +47,60 @@ const toExcelText = (value: unknown, fallback = '') => {
   if (value === null || value === undefined) return fallback
   return String(value)
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
     .trim()
 }
 
-const normalizeJenisKelamin = (value: unknown) => {
+const normalizeJenisKelamin = (value: unknown): 'Laki-laki' | 'Perempuan' => {
   const normalized = toExcelText(value).toLowerCase()
   if (/^(p|pr|perempuan|wanita|female|f)$/.test(normalized)) return 'Perempuan'
-  if (/^(l|lk|laki[- ]?laki|pria|male|m)$/.test(normalized)) return 'Laki-laki'
-  return normalized ? toExcelText(value) : 'Laki-laki'
+  return 'Laki-laki'
 }
 
 const normalizeStatusSambung = (value: unknown): 'Mukim' | 'Sambang' => {
   const normalized = toExcelText(value).toLowerCase()
   if (/^sambang$/.test(normalized)) return 'Sambang'
-  return 'Mukim' // Default Mukim
+  return 'Mukim'
 }
 
-// Helper function untuk mengurutkan: Kelompok -> Nama
+const generateQrCode = () =>
+  `GEN-${Math.floor(1000 + Math.random() * 9000)}-${Math.random().toString(36).substring(2, 4).toUpperCase()}`
+
 const sortGenerus = (data: Generus[]) => {
   return [...data].sort((a, b) => {
-    const orderA = KELOMPOK_ORDER.indexOf(a.kelompok)
-    const orderB = KELOMPOK_ORDER.indexOf(b.kelompok)
+    const kelA = (a.kelompok || '').trim().toUpperCase()
+    const kelB = (b.kelompok || '').trim().toUpperCase()
+    const orderA = KELOMPOK_ORDER.indexOf(kelA)
+    const orderB = KELOMPOK_ORDER.indexOf(kelB)
 
     if (orderA !== -1 && orderB !== -1) {
-      if (orderA !== orderB) {
-        return orderA - orderB
-      }
+      if (orderA !== orderB) return orderA - orderB
     } else if (orderA !== -1) {
       return -1
     } else if (orderB !== -1) {
       return 1
     } else {
-      const kelCompare = (a.kelompok || '').localeCompare(b.kelompok || '')
+      const kelCompare = kelA.localeCompare(kelB)
       if (kelCompare !== 0) return kelCompare
     }
 
-    return a.nama.localeCompare(b.nama)
+    return (a.nama || '').localeCompare(b.nama || '', 'id', { sensitivity: 'base' })
   })
 }
 
 export default function AdminGenerusPage() {
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
-  // State Utama
   const [generusList, setGenerusList] = useState<Generus[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedKelompok, setSelectedKelompok] = useState('Semua Kelompok')
   const [selectedStatusSambung, setSelectedStatusSambung] = useState('Semua Status')
+  const [selectedKelasChip, setSelectedKelasChip] = useState<string>('')
 
-  // State Modal CRUD
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isImportModalOpen, setIsImportModalOpen] = useState(false)
+  const [savingManual, setSavingManual] = useState(false)
   const [editingData, setEditingData] = useState<Generus | null>(null)
   const [formData, setFormData] = useState<Generus>({
     nama: '',
@@ -105,78 +110,108 @@ export default function AdminGenerusPage() {
     status_sambung: 'Mukim',
   })
 
-  // State File Import
   const [importFile, setImportFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
 
+  const [toast, setToast] = useState<{
+    show: boolean
+    text: string
+    type: 'success' | 'error'
+  }>({
+    show: false,
+    text: '',
+    type: 'success',
+  })
+
+  const showToast = (text: string, type: 'success' | 'error') => {
+    setToast({ show: true, text, type })
+    setTimeout(() => {
+      setToast({ show: false, text: '', type: 'success' })
+    }, 3200)
+  }
+
   useEffect(() => {
     fetchGenerus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // 1. Fetch Data dari Supabase & Urutkan secara Kustom
   const fetchGenerus = async () => {
     setLoading(true)
     const { data, error } = await supabase.from('generus').select('*')
-    if (data && !error) {
-      const sortedData = sortGenerus(data as Generus[])
-      setGenerusList(sortedData)
+    if (error) {
+      showToast(`Gagal memuat data generus: ${error.message}`, 'error')
+    } else if (data) {
+      setGenerusList(sortGenerus(data as Generus[]))
     }
     setLoading(false)
   }
 
-  // 2. Fungsi Tambah & Edit Manual
   const handleSaveManual = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!formData.nama.trim()) return alert('Nama lengkap wajib diisi!')
-
-    if (editingData?.id) {
-      // Update
-      const { error } = await supabase
-        .from('generus')
-        .update({
-          nama: formData.nama,
-          kelompok: formData.kelompok,
-          jenis_kelamin: formData.jenis_kelamin,
-          kelas: formData.kelas,
-          status_sambung: formData.status_sambung,
-        })
-        .eq('id', editingData.id)
-
-      if (error) alert('Gagal memperbarui data: ' + error.message)
-      else alert('Data berhasil diperbarui!')
-    } else {
-      // Insert Baru
-      const { error } = await supabase.from('generus').insert([
-        {
-          nama: formData.nama,
-          kelompok: formData.kelompok,
-          jenis_kelamin: formData.jenis_kelamin,
-          kelas: formData.kelas,
-          status_sambung: formData.status_sambung,
-        },
-      ])
-
-      if (error) alert('Gagal menambah data: ' + error.message)
-      else alert('Data baru berhasil ditambahkan!')
+    const cleanNama = toExcelText(formData.nama)
+    if (!cleanNama) {
+      showToast('Nama lengkap wajib diisi!', 'error')
+      return
     }
 
-    closeModal()
-    fetchGenerus()
-  }
+    setSavingManual(true)
+    try {
+      if (editingData?.id) {
+        const { error } = await supabase
+          .from('generus')
+          .update({
+            nama: cleanNama,
+            kelompok: formData.kelompok,
+            jenis_kelamin: formData.jenis_kelamin,
+            kelas: formData.kelas,
+            status_sambung: formData.status_sambung,
+          })
+          .eq('id', editingData.id)
 
-  // 3. Fungsi Hapus Data
-  const handleDelete = async (id: string, nama: string) => {
-    if (confirm(`Apakah Anda yakin ingin menghapus data ${nama}?`)) {
-      const { error } = await supabase.from('generus').delete().eq('id', id)
-      if (error) alert('Gagal menghapus data: ' + error.message)
-      else {
-        alert('Data berhasil dihapus!')
-        fetchGenerus()
+        if (error) {
+          showToast(`Gagal memperbarui data: ${error.message}`, 'error')
+        } else {
+          showToast('Data generus berhasil diperbarui.', 'success')
+          closeModal()
+          await fetchGenerus()
+        }
+      } else {
+        const { error } = await supabase.from('generus').insert([
+          {
+            nama: cleanNama,
+            kelompok: formData.kelompok,
+            jenis_kelamin: formData.jenis_kelamin,
+            kelas: formData.kelas,
+            status_sambung: formData.status_sambung,
+            qr_code_id: generateQrCode(),
+          },
+        ])
+
+        if (error) {
+          showToast(`Gagal menambah data: ${error.message}`, 'error')
+        } else {
+          showToast('Data generus baru berhasil ditambahkan.', 'success')
+          closeModal()
+          await fetchGenerus()
+        }
       }
+    } finally {
+      setSavingManual(false)
     }
   }
 
-  // 4. Download Template Excel/CSV
+  const handleDelete = async (id: string, nama: string) => {
+    if (!confirm(`Apakah Anda yakin ingin menghapus data ${nama}?`)) return
+
+    const { error } = await supabase.from('generus').delete().eq('id', id)
+    if (error) {
+      showToast(`Gagal menghapus data: ${error.message}`, 'error')
+    } else {
+      showToast(`${nama} berhasil dihapus.`, 'success')
+      await fetchGenerus()
+    }
+  }
+
   const handleDownloadTemplate = () => {
     const templateData = [
       {
@@ -198,12 +233,43 @@ export default function AdminGenerusPage() {
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Template Generus')
     XLSX.writeFile(workbook, 'Template_Import_Generus.xlsx')
+    showToast('Template Excel berhasil diunduh.', 'success')
   }
 
-  // 5. Export Semua Data / Data Terfilter ke Excel
+  const kelompokList = useMemo(() => {
+    const unique = Array.from(
+      new Set(generusList.map((g) => toExcelText(g.kelompok).toUpperCase()).filter(Boolean))
+    )
+    return sortGenerus(
+      unique.map((kelompok) => ({ nama: '', kelompok, jenis_kelamin: 'Laki-laki' }))
+    ).map((item) => item.kelompok)
+  }, [generusList])
+
+  const filteredGenerus = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return generusList.filter((g) => {
+      const kel = toExcelText(g.kelompok).toUpperCase()
+      const status = g.status_sambung || 'Mukim'
+      const kelas = toExcelText(g.kelas)
+
+      const matchKelompok = selectedKelompok === 'Semua Kelompok' || kel === selectedKelompok
+      const matchStatus =
+        selectedStatusSambung === 'Semua Status' || status === selectedStatusSambung
+      const matchKelasChip = !selectedKelasChip || (kelas || 'Lainnya') === selectedKelasChip
+      const matchSearch =
+        !q ||
+        (g.nama || '').toLowerCase().includes(q) ||
+        kelas.toLowerCase().includes(q) ||
+        kel.toLowerCase().includes(q)
+
+      return matchKelompok && matchStatus && matchKelasChip && matchSearch
+    })
+  }, [generusList, selectedKelompok, selectedStatusSambung, selectedKelasChip, searchQuery])
+
   const handleExportExcel = () => {
     if (filteredGenerus.length === 0) {
-      return alert('Tidak ada data generus yang sesuai untuk diekspor!')
+      showToast('Tidak ada data generus yang sesuai untuk diekspor.', 'error')
+      return
     }
 
     const exportData = filteredGenerus.map((item, index) => ({
@@ -236,11 +302,14 @@ export default function AdminGenerusPage() {
         : `Data_Generus_${selectedKelompok.replace(/\s+/g, '_')}.xlsx`
 
     XLSX.writeFile(workbook, filename)
+    showToast(`Berhasil mengekspor ${filteredGenerus.length} data generus.`, 'success')
   }
 
-  // 6. Import Massal (Bulk Upload Excel / CSV)
   const handleImportExcel = async () => {
-    if (!importFile) return alert('Pilih berkas Excel/CSV terlebih dahulu!')
+    if (!importFile) {
+      showToast('Pilih berkas Excel/CSV terlebih dahulu.', 'error')
+      return
+    }
     setUploading(true)
 
     const reader = new FileReader()
@@ -255,7 +324,7 @@ export default function AdminGenerusPage() {
         })
 
         if (parsedData.length === 0) {
-          alert('File kosong atau format tidak sesuai!')
+          showToast('File kosong atau format kolom tidak sesuai.', 'error')
           setUploading(false)
           return
         }
@@ -273,33 +342,42 @@ export default function AdminGenerusPage() {
               normalizedRow.gender
             const statusSambung =
               normalizedRow.statussambung || normalizedRow.status || normalizedRow.sambung
+            const rawQr = toExcelText(
+              normalizedRow.qrcodeid || normalizedRow.qrcode || normalizedRow.kodeqr
+            )
 
             return {
               nama,
-              kelompok: toExcelText(normalizedRow.kelompok, 'GONJEN 1'),
+              kelompok: toExcelText(normalizedRow.kelompok, 'GONJEN 1').toUpperCase(),
               jenis_kelamin: normalizeJenisKelamin(jenisKelamin),
               kelas: toExcelText(
                 normalizedRow.kelas || normalizedRow.kelastingkat,
                 'Pra Remaja'
               ),
               status_sambung: normalizeStatusSambung(statusSambung),
+              qr_code_id: rawQr || generateQrCode(),
             }
           })
           .filter((item) => item.nama !== '')
 
+        if (formattedData.length === 0) {
+          showToast('Tidak ada baris dengan nama generus yang valid.', 'error')
+          setUploading(false)
+          return
+        }
+
         const { error } = await supabase.from('generus').insert(formattedData)
 
         if (error) {
-          alert('Gagal mengimpor data: ' + error.message)
+          showToast(`Gagal mengimpor data: ${error.message}`, 'error')
         } else {
-          alert(`Berhasil mengimpor ${formattedData.length} data generus!`)
+          showToast(`Berhasil mengimpor ${formattedData.length} data generus.`, 'success')
           setIsImportModalOpen(false)
           setImportFile(null)
-          fetchGenerus()
+          await fetchGenerus()
         }
-      } catch (err) {
-        console.error(err)
-        alert('Terjadi kesalahan saat membaca file!')
+      } catch {
+        showToast('Terjadi kesalahan saat membaca file Excel/CSV.', 'error')
       } finally {
         setUploading(false)
       }
@@ -307,12 +385,11 @@ export default function AdminGenerusPage() {
     reader.readAsArrayBuffer(importFile)
   }
 
-  // Helper Modal
   const openAddModal = () => {
     setEditingData(null)
     setFormData({
       nama: '',
-      kelompok: 'GONJEN 1',
+      kelompok: selectedKelompok !== 'Semua Kelompok' ? selectedKelompok : 'GONJEN 1',
       jenis_kelamin: 'Laki-laki',
       kelas: 'Pra Remaja',
       status_sambung: 'Mukim',
@@ -324,8 +401,8 @@ export default function AdminGenerusPage() {
     setEditingData(item)
     setFormData({
       nama: item.nama,
-      kelompok: item.kelompok || 'GONJEN 1',
-      jenis_kelamin: item.jenis_kelamin || 'Laki-laki',
+      kelompok: toExcelText(item.kelompok).toUpperCase() || 'GONJEN 1',
+      jenis_kelamin: normalizeJenisKelamin(item.jenis_kelamin),
       kelas: item.kelas || 'Pra Remaja',
       status_sambung: item.status_sambung || 'Mukim',
     })
@@ -337,172 +414,255 @@ export default function AdminGenerusPage() {
     setEditingData(null)
   }
 
-  // Filtering Data berdasarkan Kelompok, Status Sambung, dan Pencarian
-  const kelompokList = Array.from(
-    new Set(generusList.map((g) => g.kelompok).filter(Boolean))
-  )
-  const filteredGenerus = generusList.filter((g) => {
-    const matchKelompok =
-      selectedKelompok === 'Semua Kelompok' || g.kelompok === selectedKelompok
-    const matchStatus =
-      selectedStatusSambung === 'Semua Status' || g.status_sambung === selectedStatusSambung
-    const matchSearch =
-      g.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (g.kelas && g.kelas.toLowerCase().includes(searchQuery.toLowerCase()))
-    return matchKelompok && matchStatus && matchSearch
-  })
+  const resetFilters = () => {
+    setSearchQuery('')
+    setSelectedKelompok('Semua Kelompok')
+    setSelectedStatusSambung('Semua Status')
+    setSelectedKelasChip('')
+  }
 
-  // Ringkasan Statistik Dinamis
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) ||
+    selectedKelompok !== 'Semua Kelompok' ||
+    selectedStatusSambung !== 'Semua Status' ||
+    Boolean(selectedKelasChip)
+
   const totalGenerus = filteredGenerus.length
-  const totalMukim = filteredGenerus.filter((g) => g.status_sambung === 'Mukim' || !g.status_sambung).length
+  const totalMukim = filteredGenerus.filter(
+    (g) => (g.status_sambung || 'Mukim') === 'Mukim'
+  ).length
   const totalSambang = filteredGenerus.filter((g) => g.status_sambung === 'Sambang').length
 
-  // Rekap Hitung Jumlah Generus Per Jenjang Kelas (Dinamis berdasarkan filter)
-  const rekapKelas = filteredGenerus.reduce((acc, curr) => {
-    const k = curr.kelas?.trim() || 'Lainnya'
-    acc[k] = (acc[k] || 0) + 1
-    return acc
-  }, {} as Record<string, number>)
+  const rekapKelas = useMemo(() => {
+    const baseList = generusList.filter((g) => {
+      const kel = toExcelText(g.kelompok).toUpperCase()
+      const status = g.status_sambung || 'Mukim'
+      const matchKelompok = selectedKelompok === 'Semua Kelompok' || kel === selectedKelompok
+      const matchStatus =
+        selectedStatusSambung === 'Semua Status' || status === selectedStatusSambung
+      return matchKelompok && matchStatus
+    })
+
+    return baseList.reduce((acc, curr) => {
+      const k = toExcelText(curr.kelas) || 'Lainnya'
+      acc[k] = (acc[k] || 0) + 1
+      return acc
+    }, {} as Record<string, number>)
+  }, [generusList, selectedKelompok, selectedStatusSambung])
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
-        {/* Header Section & Action Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col">
+      {/* Toast Notification */}
+      {toast.show && (
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md transition-all duration-300">
+          <div
+            className={`p-4 rounded-2xl shadow-2xl border flex items-center justify-between gap-3 text-white backdrop-blur-md ${
+              toast.type === 'success'
+                ? 'bg-emerald-600/95 border-emerald-400/40'
+                : 'bg-rose-600/95 border-rose-400/40'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+              {toast.type === 'success' ? (
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
+              ) : (
+                <AlertCircle className="w-5 h-5 shrink-0" />
+              )}
+              <span>{toast.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToast({ ...toast, show: false })}
+              className="p-1 hover:bg-white/20 rounded-lg transition cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {/* Header & Action Bar */}
+        <section className="bg-[#0f172a] p-5 sm:p-6 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/25 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Data Generus</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Kelola dan lihat ringkasan data seluruh anggota generus beserta status mukim/sambang.
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Data Generus
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+              Kelola data anggota generus, status mukim/sambang, serta kode QR presensi.
             </p>
           </div>
+
           <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={handleExportExcel}
-              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="px-3.5 py-2.5 bg-[#090d16] hover:bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
             >
-              <Download className="w-4 h-4" /> Export Data
+              <Download className="w-4 h-4 text-emerald-400" /> Export Data
             </button>
             <button
+              type="button"
               onClick={handleDownloadTemplate}
-              className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="px-3.5 py-2.5 bg-[#090d16] hover:bg-slate-800 text-slate-200 border border-slate-700/80 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" /> Template Excel
+              <FileSpreadsheet className="w-4 h-4 text-emerald-400" /> Template Excel
             </button>
             <button
+              type="button"
               onClick={() => setIsImportModalOpen(true)}
-              className="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
             >
-              <Upload className="w-4 h-4" /> Import Data
+              <Upload className="w-4 h-4 text-emerald-400" /> Import Data
             </button>
             <button
+              type="button"
               onClick={openAddModal}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-blue-500/20 cursor-pointer"
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-emerald-950/40 cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Tambah Manual
             </button>
           </div>
-        </div>
+        </section>
 
-        {/* Ringkasan Metrics Utama */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+        {/* Ringkasan Statistik Utama */}
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Total Generus {selectedKelompok !== 'Semua Kelompok' && `(${selectedKelompok})`}
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                Total Generus {selectedKelompok !== 'Semua Kelompok' ? `(${selectedKelompok})` : ''}
               </p>
-              <p className="text-2xl font-extrabold text-slate-900 mt-1">{totalGenerus}</p>
+              <p className="text-2xl font-bold text-white mt-1">{totalGenerus}</p>
             </div>
-            <div className="p-3 bg-blue-50 text-blue-600 rounded-xl">
+            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
               <Users className="w-5 h-5" />
             </div>
           </div>
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mukim</p>
-              <p className="text-2xl font-extrabold text-purple-600 mt-1">{totalMukim}</p>
-            </div>
-            <div className="p-3 bg-purple-50 text-purple-600 rounded-xl">
-              <Users className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sambang</p>
-              <p className="text-2xl font-extrabold text-amber-600 mt-1">{totalSambang}</p>
-            </div>
-            <div className="p-3 bg-amber-50 text-amber-600 rounded-xl">
-              <Users className="w-5 h-5" />
-            </div>
-          </div>
-        </div>
 
-        {/* Rekap Per Jenjang Kelas (Compact List/Chips Bar) */}
-        <div className="bg-white px-5 py-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 mr-2 uppercase tracking-wider">
-            <GraduationCap className="w-4 h-4 text-blue-600" />
+          <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                Mukim
+              </p>
+              <p className="text-2xl font-bold text-emerald-400 mt-1">{totalMukim}</p>
+            </div>
+            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <Users className="w-5 h-5" />
+            </div>
+          </div>
+
+          <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
+            <div>
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                Sambang
+              </p>
+              <p className="text-2xl font-bold text-amber-400 mt-1">{totalSambang}</p>
+            </div>
+            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
+              <Users className="w-5 h-5" />
+            </div>
+          </div>
+        </section>
+
+        {/* Filter Jenjang Kelas (Klik untuk Filter) */}
+        <section className="bg-[#0f172a] px-5 py-3.5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 mr-2 uppercase tracking-wider">
+            <GraduationCap className="w-4 h-4 text-emerald-400" />
             <span>Jenjang Kelas:</span>
           </div>
           {Object.keys(rekapKelas).length === 0 ? (
-            <span className="text-xs text-slate-400 font-medium">Tidak ada data</span>
+            <span className="text-xs text-slate-500 font-medium">Tidak ada data</span>
           ) : (
-            Object.entries(rekapKelas).map(([kelasName, count]) => (
-              <div
-                key={kelasName}
-                className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 hover:bg-slate-200/70 border border-slate-200/60 rounded-full text-xs font-medium text-slate-700 transition"
-              >
-                <span>{kelasName}</span>
-                <span className="px-1.5 py-0.5 bg-blue-600 text-white text-[10px] font-bold rounded-full min-w-[20px] text-center">
-                  {count}
-                </span>
-              </div>
-            ))
+            Object.entries(rekapKelas).map(([kelasName, count]) => {
+              const active = selectedKelasChip === kelasName
+              return (
+                <button
+                  key={kelasName}
+                  type="button"
+                  onClick={() => setSelectedKelasChip(active ? '' : kelasName)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${
+                    active
+                      ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
+                      : 'bg-[#090d16] hover:bg-slate-800/80 border-slate-800 text-slate-300'
+                  }`}
+                >
+                  <span>{kelasName}</span>
+                  <span
+                    className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full min-w-[20px] text-center ${
+                      active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-emerald-400'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              )
+            })
           )}
-        </div>
+        </section>
 
         {/* Filter & Search Bar */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="relative w-full sm:w-80">
+        <section className="bg-[#0f172a] p-4 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div className="relative w-full lg:w-80">
             <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
             <input
               type="text"
-              placeholder="Cari nama atau kelas generus..."
+              placeholder="Cari nama, kelompok, atau kelas..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className="w-full pl-10 pr-4 py-2.5 bg-[#090d16] border border-slate-700/80 rounded-xl text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition"
             />
           </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <Filter className="w-4 h-4 text-slate-400" />
-            <select
-              value={selectedKelompok}
-              onChange={(e) => setSelectedKelompok(e.target.value)}
-              className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-            >
-              <option value="Semua Kelompok">Semua Kelompok</option>
-              {kelompokList.map((kel) => (
-                <option key={kel} value={kel}>
-                  {kel}
-                </option>
-              ))}
-            </select>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-2 flex-1 sm:flex-initial">
+              <Filter className="w-4 h-4 text-emerald-400 shrink-0" />
+              <select
+                value={selectedKelompok}
+                onChange={(e) => setSelectedKelompok(e.target.value)}
+                className="w-full sm:w-auto px-3 py-2.5 bg-[#090d16] border border-slate-700/80 rounded-xl text-xs sm:text-sm font-medium text-slate-200 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+              >
+                <option value="Semua Kelompok">Semua Kelompok</option>
+                {kelompokList.map((kel) => (
+                  <option key={kel} value={kel}>
+                    {kel}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <select
               value={selectedStatusSambung}
               onChange={(e) => setSelectedStatusSambung(e.target.value)}
-              className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+              className="flex-1 sm:flex-initial px-3 py-2.5 bg-[#090d16] border border-slate-700/80 rounded-xl text-xs sm:text-sm font-medium text-slate-200 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 cursor-pointer"
             >
               <option value="Semua Status">Semua Status</option>
               <option value="Mukim">Mukim</option>
               <option value="Sambang">Sambang</option>
             </select>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="px-3 py-2.5 bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Reset
+              </button>
+            )}
           </div>
-        </div>
+        </section>
 
         {/* Tabel Data Generus */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <section className="bg-[#0f172a] rounded-2xl border border-slate-800/80 shadow-xl shadow-black/25 overflow-hidden">
+          <div className="px-5 py-3 border-b border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+            <span>Daftar Anggota Generus</span>
+            <span>Menampilkan {filteredGenerus.length} data</span>
+          </div>
+
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-100/70 border-b border-slate-200 text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">
+                <tr className="bg-[#090d16]/80 border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                   <th className="py-3.5 px-4">Nama Lengkap</th>
                   <th className="py-3.5 px-4">Kelompok</th>
                   <th className="py-3.5 px-4">Jenis Kelamin</th>
@@ -512,121 +672,144 @@ export default function AdminGenerusPage() {
                   <th className="py-3.5 px-4 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+              <tbody className="divide-y divide-slate-800/70 text-xs sm:text-sm">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400 font-medium">
+                    <td colSpan={7} className="py-10 text-center text-slate-400 font-medium">
                       Memuat data generus...
                     </td>
                   </tr>
                 ) : filteredGenerus.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400 font-medium">
+                    <td colSpan={7} className="py-10 text-center text-slate-400 font-medium">
                       Data tidak ditemukan.
                     </td>
                   </tr>
                 ) : (
-                  filteredGenerus.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/80 transition">
-                      <td className="py-3.5 px-4 font-bold text-slate-900">{item.nama}</td>
-                      <td className="py-3.5 px-4 text-slate-600 font-medium">
-                        <span className="px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200/60 rounded-md text-xs">
-                          {item.kelompok || '-'}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                            item.jenis_kelamin?.toLowerCase().includes('perempuan')
-                              ? 'bg-pink-50 text-pink-600 border border-pink-100'
-                              : 'bg-blue-50 text-blue-600 border border-blue-100'
-                          }`}
-                        >
-                          {item.jenis_kelamin}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-600 font-medium">{item.kelas || '-'}</td>
-                      <td className="py-3.5 px-4">
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                            item.status_sambung === 'Sambang'
-                              ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                              : 'bg-purple-50 text-purple-700 border border-purple-200'
-                          }`}
-                        >
-                          {item.status_sambung || 'Mukim'}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-center font-mono text-slate-400 text-xs">
-                        {item.qr_code_id || item.qr_code || item.id?.slice(0, 6).toUpperCase() || '-'}
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            onClick={() => openEditModal(item)}
-                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer"
-                            title="Edit"
+                  filteredGenerus.map((item) => {
+                    const isFemale = item.jenis_kelamin?.toLowerCase().includes('perempuan')
+                    const isSambang = item.status_sambung === 'Sambang'
+                    return (
+                      <tr
+                        key={item.id || `${item.nama}-${item.kelompok}`}
+                        className="hover:bg-slate-800/40 transition"
+                      >
+                        <td className="py-3.5 px-4 font-semibold text-white">{item.nama}</td>
+                        <td className="py-3.5 px-4 text-slate-300 font-medium">
+                          <span className="px-2.5 py-1 bg-[#090d16] text-slate-200 border border-slate-700/80 rounded-lg text-xs">
+                            {item.kelompok || '-'}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                              isFemale
+                                ? 'bg-pink-500/10 text-pink-300 border-pink-500/25'
+                                : 'bg-sky-500/10 text-sky-300 border-sky-500/25'
+                            }`}
                           >
-                            <Edit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(item.id!, item.nama)}
-                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
-                            title="Hapus"
+                            {item.jenis_kelamin}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-300 font-medium">
+                          {item.kelas || '-'}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                              isSambang
+                                ? 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                                : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                            }`}
                           >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
+                            {item.status_sambung || 'Mukim'}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-center font-mono text-emerald-400/90 text-xs">
+                          {item.qr_code_id ||
+                            item.qr_code ||
+                            (item.id ? item.id.slice(0, 6).toUpperCase() : '-')}
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(item)}
+                              className="p-1.5 text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition cursor-pointer"
+                              title="Edit"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => item.id && handleDelete(item.id, item.nama)}
+                              className="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                              title="Hapus"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })
                 )}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       </main>
 
-      {/* Modal CRUD Manual (Tambah / Edit) */}
+      {/* Modal CRUD Manual */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#0f172a] rounded-2xl border border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 className="text-base font-bold text-white">
                 {editingData ? 'Edit Data Generus' : 'Tambah Generus Manual'}
               </h3>
-              <button onClick={closeModal} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button
+                type="button"
+                onClick={closeModal}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
+
             <form onSubmit={handleSaveManual} className="space-y-4 text-xs sm:text-sm">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Nama Lengkap</label>
+                <label className="block font-semibold text-slate-300 mb-1.5">Nama Lengkap</label>
                 <input
                   type="text"
                   required
                   value={formData.nama}
                   onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
                   placeholder="Masukkan nama lengkap..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 bg-[#090d16] border border-slate-700/80 text-slate-100 placeholder:text-slate-500 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
                 />
               </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Kelompok</label>
+                  <label className="block font-semibold text-slate-300 mb-1.5">Kelompok</label>
                   <select
                     value={formData.kelompok}
                     onChange={(e) => setFormData({ ...formData, kelompok: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                    className="w-full px-3.5 py-2.5 border border-slate-700/80 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-[#090d16] text-slate-100 transition"
                   >
-                    <option value="GONJEN 1">GONJEN 1</option>
-                    <option value="GONJEN 2">GONJEN 2</option>
-                    <option value="KEMBARAN">KEMBARAN</option>
-                    <option value="SEMBUNG">SEMBUNG</option>
+                    {KELOMPOK_OPTIONS.map((kel) => (
+                      <option key={kel} value={kel}>
+                        {kel}
+                      </option>
+                    ))}
                   </select>
                 </div>
+
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Status Sambung</label>
+                  <label className="block font-semibold text-slate-300 mb-1.5">
+                    Status Sambung
+                  </label>
                   <select
                     value={formData.status_sambung}
                     onChange={(e) =>
@@ -635,53 +818,61 @@ export default function AdminGenerusPage() {
                         status_sambung: e.target.value as 'Mukim' | 'Sambang',
                       })
                     }
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                    className="w-full px-3.5 py-2.5 border border-slate-700/80 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-[#090d16] text-slate-100 transition"
                   >
                     <option value="Mukim">Mukim</option>
                     <option value="Sambang">Sambang</option>
                   </select>
                 </div>
               </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Jenis Kelamin</label>
+                  <label className="block font-semibold text-slate-300 mb-1.5">
+                    Jenis Kelamin
+                  </label>
                   <select
                     value={formData.jenis_kelamin}
                     onChange={(e) => setFormData({ ...formData, jenis_kelamin: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                    className="w-full px-3.5 py-2.5 border border-slate-700/80 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-[#090d16] text-slate-100 transition"
                   >
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
                   </select>
                 </div>
+
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Kelas / Tingkat</label>
+                  <label className="block font-semibold text-slate-300 mb-1.5">
+                    Kelas / Tingkat
+                  </label>
                   <select
                     value={formData.kelas}
                     onChange={(e) => setFormData({ ...formData, kelas: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                    className="w-full px-3.5 py-2.5 border border-slate-700/80 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-[#090d16] text-slate-100 transition"
                   >
-                    <option value="Caberawit">Caberawit</option>
-                    <option value="Pra Remaja">Pra Remaja</option>
-                    <option value="Remaja">Remaja</option>
-                    <option value="Pra Nikah">Pra Nikah</option>
-                    <option value="Mandiri">Mandiri</option>
+                    {KELAS_OPTIONS.map((kelas) => (
+                      <option key={kelas} value={kelas}>
+                        {kelas}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition cursor-pointer"
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold transition cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition flex items-center gap-1 cursor-pointer"
+                  disabled={savingManual}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl font-semibold transition flex items-center gap-1 cursor-pointer"
                 >
-                  <Check className="w-4 h-4" /> Simpan
+                  <Check className="w-4 h-4" /> {savingManual ? 'Menyimpan...' : 'Simpan'}
                 </button>
               </div>
             </form>
@@ -691,36 +882,47 @@ export default function AdminGenerusPage() {
 
       {/* Modal Import Data Excel */}
       {isImportModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#0f172a] rounded-2xl border border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 className="text-base font-bold text-white">
                 Import Data Generus (.xlsx / .csv)
               </h3>
               <button
-                onClick={() => setIsImportModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                type="button"
+                onClick={() => {
+                  setIsImportModalOpen(false)
+                  setImportFile(null)
+                }}
+                className="text-slate-400 hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
+
             <div className="space-y-4 text-xs sm:text-sm">
-              <p className="text-slate-500">
-                Gunakan template Excel resmi agar format kolom (termasuk status sambung) sesuai saat diunggah.
+              <p className="text-slate-400">
+                Gunakan template Excel resmi agar format kolom (termasuk status sambung) sesuai saat
+                diunggah.
               </p>
-              <div className="border-2 border-dashed border-slate-200 p-6 rounded-2xl text-center bg-slate-50/50">
+
+              <div className="border-2 border-dashed border-slate-700/80 p-6 rounded-2xl text-center bg-[#090d16]">
                 <input
                   type="file"
                   accept=".xlsx, .csv"
                   onChange={(e) => setImportFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                  className="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/15 file:text-emerald-300 hover:file:bg-emerald-500/25 cursor-pointer"
                 />
               </div>
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setIsImportModalOpen(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition cursor-pointer"
+                  onClick={() => {
+                    setIsImportModalOpen(false)
+                    setImportFile(null)
+                  }}
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold transition cursor-pointer"
                 >
                   Batal
                 </button>
@@ -728,7 +930,7 @@ export default function AdminGenerusPage() {
                   type="button"
                   onClick={handleImportExcel}
                   disabled={uploading || !importFile}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl font-semibold transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <Upload className="w-4 h-4" /> {uploading ? 'Mengunggah...' : 'Unggah Data'}
                 </button>
@@ -737,6 +939,10 @@ export default function AdminGenerusPage() {
           </div>
         </div>
       )}
+
+      <footer className="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
+        Panel Admin • Generus Tamantirto 2026
+      </footer>
     </div>
   )
 }
