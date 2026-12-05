@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#2563eb',
+  themeColor: '#059669',
   width: 'device-width',
   initialScale: 1,
 }
@@ -27,8 +27,10 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="id" className="h-full bg-slate-50">
-      <body className={`${inter.className} h-full antialiased text-slate-900 bg-slate-50 selection:bg-blue-100 selection:text-blue-700`}>
+    <html lang="id" className="h-full bg-slate-950">
+      <body
+        className={`${inter.className} h-full antialiased text-slate-100 bg-slate-950 selection:bg-emerald-500/30 selection:text-emerald-200`}
+      >
         <SessionTimeout />
         {children}
       </body>
