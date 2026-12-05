@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import * as XLSX from 'xlsx'
 import {
@@ -31,11 +31,13 @@ interface Generus {
   status_sambung?: 'Mukim' | 'Sambang'
   qr_code?: string
   qr_code_id?: string
+  created_at?: string
 }
 
 const KELOMPOK_ORDER = ['GONJEN 1', 'GONJEN 2', 'KEMBARAN', 'SEMBUNG']
 const KELOMPOK_OPTIONS = ['GONJEN 1', 'GONJEN 2', 'KEMBARAN', 'SEMBUNG']
 const KELAS_OPTIONS = ['Caberawit', 'Pra Remaja', 'Remaja', 'Pra Nikah', 'Mandiri']
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 
 const normalizeExcelKey = (key: unknown) =>
   String(key ?? '')
@@ -131,20 +133,30 @@ export default function AdminGenerusPage() {
     type: 'success',
   })
 
-  const showToast = (text: string, type: 'success' | 'error') => {
+  const showToast = useCallback((text: string, type: 'success' | 'error') => {
     setToast({ show: true, text, type })
     setTimeout(() => {
       setToast({ show: false, text: '', type: 'success' })
     }, 3600)
-  }
-
-  useEffect(() => {
-    fetchGenerus()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const fetchGenerus = async () => {
+  const purgeExpiredSambang = useCallback(async () => {
+    const cutoffIso = new Date(Date.now() - SEVEN_DAYS_MS).toISOString()
+    const { error } = await supabase
+      .from('generus')
+      .delete()
+      .eq('status_sambung', 'Sambang')
+      .lte('created_at', cutoffIso)
+
+    if (error) {
+      // Abaikan jika kolom created_at belum ada atau RLS memblokir delete otomatis di client
+      console.warn('Auto-purge sambang:', error.message)
+    }
+  }, [supabase])
+
+  const fetchGenerus = useCallback(async () => {
     setLoading(true)
+    await purgeExpiredSambang()
     const { data, error } = await supabase.from('generus').select('*')
     if (error) {
       showToast(`Gagal memuat data generus: ${error.message}`, 'error')
@@ -155,7 +167,33 @@ export default function AdminGenerusPage() {
       setSelectedIds((prev) => prev.filter((id) => validIds.has(id)))
     }
     setLoading(false)
-  }
+  }, [supabase, purgeExpiredSambang, showToast])
+
+  useEffect(() => {
+    void fetchGenerus()
+  }, [fetchGenerus])
+
+  const closeModal = useCallback(() => {
+    setIsModalOpen(false)
+    setEditingData(null)
+  }, [])
+
+  useEffect(() => {
+    if (!isModalOpen && !isImportModalOpen) return
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (isModalOpen) closeModal()
+        if (isImportModalOpen) {
+          setIsImportModalOpen(false)
+          setImportFile(null)
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [isModalOpen, isImportModalOpen, closeModal])
 
   const handleSaveManual = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -331,7 +369,7 @@ export default function AdminGenerusPage() {
       No: index + 1,
       'Nama Lengkap': item.nama,
       Kelompok: item.kelompok || '-',
-      'Jenis Kelamin': item.jenis_kelamin || '-',
+      'Jenis Kelamin': normalizeJenisKelamin(item.jenis_kelamin),
       'Kelas / Tingkat': item.kelas || '-',
       'Status Sambung': item.status_sambung || 'Mukim',
       'Kode QR / ID': item.qr_code_id || item.qr_code || item.id || '-',
@@ -384,7 +422,6 @@ export default function AdminGenerusPage() {
           return
         }
 
-        // Ambil data terbaru langsung dari database untuk memastikan anti-duplikat akurat
         const { data: latestGenerus } = await supabase
           .from('generus')
           .select('nama, kelompok')
@@ -465,7 +502,10 @@ export default function AdminGenerusPage() {
           showToast(`Gagal mengimpor data: ${error.message}`, 'error')
         } else {
           const skipInfo = skippedCount > 0 ? ` (${skippedCount} data duplikat dilewati)` : ''
-          showToast(`Berhasil menambah ${newRecords.length} data baru${skipInfo}.`, 'success')
+          showToast(
+            `Berhasil menambah ${newRecords.length} data baru${skipInfo}.`,
+            'success'
+          )
           setIsImportModalOpen(false)
           setImportFile(null)
           await fetchGenerus()
@@ -502,11 +542,6 @@ export default function AdminGenerusPage() {
       status_sambung: item.status_sambung || 'Mukim',
     })
     setIsModalOpen(true)
-  }
-
-  const closeModal = () => {
-    setIsModalOpen(false)
-    setEditingData(null)
   }
 
   const resetFilters = () => {
@@ -548,7 +583,7 @@ export default function AdminGenerusPage() {
   }, [generusList, selectedKelompok, selectedJenisKelamin])
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col">
+    <div className="min-h-screen w-full bg-[#090d16] text-slate-100 flex flex-col">
       {/* Toast Notification */}
       {toast.show && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md transition-all duration-300">
@@ -578,7 +613,7 @@ export default function AdminGenerusPage() {
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {/* Header & Action Bar */}
         <section className="bg-[#0f172a] p-5 sm:p-6 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/25 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
@@ -627,7 +662,8 @@ export default function AdminGenerusPage() {
           <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
             <div>
               <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Total Generus {selectedKelompok !== 'Semua Kelompok' ? `(${selectedKelompok})` : ''}
+                Total Generus{' '}
+                {selectedKelompok !== 'Semua Kelompok' ? `(${selectedKelompok})` : ''}
               </p>
               <p className="text-2xl font-bold text-white mt-1">{totalGenerus}</p>
             </div>
@@ -686,7 +722,9 @@ export default function AdminGenerusPage() {
                   <span>{kelasName}</span>
                   <span
                     className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full min-w-[20px] text-center ${
-                      active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-emerald-400'
+                      active
+                        ? 'bg-emerald-500 text-slate-950'
+                        : 'bg-slate-800 text-emerald-400'
                     }`}
                   >
                     {count}
@@ -928,7 +966,9 @@ export default function AdminGenerusPage() {
 
             <form onSubmit={handleSaveManual} className="space-y-4 text-xs sm:text-sm">
               <div>
-                <label className="block font-semibold text-slate-300 mb-1.5">Nama Lengkap</label>
+                <label className="block font-semibold text-slate-300 mb-1.5">
+                  Nama Lengkap
+                </label>
                 <input
                   type="text"
                   required
@@ -941,7 +981,9 @@ export default function AdminGenerusPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-300 mb-1.5">Kelompok</label>
+                  <label className="block font-semibold text-slate-300 mb-1.5">
+                    Kelompok
+                  </label>
                   <select
                     value={formData.kelompok}
                     onChange={(e) => setFormData({ ...formData, kelompok: e.target.value })}
@@ -982,7 +1024,9 @@ export default function AdminGenerusPage() {
                   </label>
                   <select
                     value={formData.jenis_kelamin}
-                    onChange={(e) => setFormData({ ...formData, jenis_kelamin: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, jenis_kelamin: e.target.value })
+                    }
                     className="w-full px-3.5 py-2.5 border border-slate-700/80 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-[#090d16] text-slate-100 transition"
                   >
                     <option value="Laki-laki">Laki-laki</option>
@@ -1051,8 +1095,8 @@ export default function AdminGenerusPage() {
 
             <div className="space-y-4 text-xs sm:text-sm">
               <p className="text-slate-400">
-                Data dengan nama dan kelompok yang sudah terdaftar akan dilewati otomatis agar tidak
-                ganda.
+                Data dengan nama dan kelompok yang sudah terdaftar akan dilewati otomatis agar
+                tidak ganda. Data berstatus Sambang akan otomatis terhapus setelah 7 hari.
               </p>
 
               <div className="border-2 border-dashed border-slate-700/80 p-6 rounded-2xl text-center bg-[#090d16]">
