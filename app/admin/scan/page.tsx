@@ -547,16 +547,16 @@ export default function AdminScanPage() {
     !submittingManual
 
   return (
-    <div className="min-h-screen w-full bg-[#090d16] text-slate-100 flex flex-col">
+    <div className="min-h-screen w-full bg-gradient-to-b from-[#F0F9FF] via-[#F4FAFD] to-[#ECFDF5]/60 text-[#0F172A] flex flex-col">
       <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 relative">
         {/* Toast Popup Notification Floating */}
         {toast.show && (
           <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md transition-all duration-300">
             <div
-              className={`p-4 rounded-2xl shadow-2xl border flex items-center justify-between gap-3 text-white backdrop-blur-md ${
+              className={`p-4 rounded-2xl shadow-xl border flex items-center justify-between gap-3 text-white ${
                 toast.type === 'success'
-                  ? 'bg-emerald-600/95 border-emerald-400/40'
-                  : 'bg-rose-600/95 border-rose-400/40'
+                  ? 'bg-[#059669] border-emerald-300/60 shadow-emerald-900/15'
+                  : 'bg-rose-600 border-rose-300/60 shadow-rose-900/15'
               }`}
             >
               <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
@@ -579,17 +579,17 @@ export default function AdminScanPage() {
         )}
 
         {/* Bagian Pilihan & Info Acara Aktif */}
-        <section className="bg-[#0f172a] p-5 sm:p-6 rounded-2xl shadow-xl shadow-black/25 border border-slate-800/80 space-y-5">
+        <section className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD] space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex-1">
-              <label className="flex items-center gap-2 text-sm font-semibold text-slate-200 mb-2">
-                <Calendar className="w-4 h-4 text-emerald-400" />
+              <label className="flex items-center gap-2 text-sm font-semibold text-[#0F172A] mb-2">
+                <Calendar className="w-4 h-4 text-[#059669]" />
                 Acara Presensi Aktif
               </label>
               <select
                 value={selectedAcara}
                 onChange={(e) => setSelectedAcara(e.target.value)}
-                className="w-full p-3 border border-slate-700/80 rounded-xl bg-[#090d16] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 font-medium text-sm outline-none transition"
+                className="w-full p-3 border border-[#BAE6FD] rounded-xl bg-[#F0F9FF]/70 text-[#0F172A] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 font-medium text-sm outline-none transition"
               >
                 <option value="">-- Pilih Acara Aktif --</option>
                 {acaraList.map((a) => {
@@ -600,7 +600,7 @@ export default function AdminScanPage() {
                       value={a.id}
                       disabled={isPast}
                       className={
-                        isPast ? 'text-slate-500 bg-slate-900' : 'bg-[#090d16] text-slate-100'
+                        isPast ? 'text-slate-400 bg-slate-100' : 'bg-white text-[#0F172A]'
                       }
                     >
                       {a.nama_acara} - {a.tanggal} ({a.lokasi}) {isPast ? '(Sudah Lewat)' : ''}
@@ -611,21 +611,21 @@ export default function AdminScanPage() {
             </div>
 
             {activeAcaraObj && (
-              <div className="lg:max-w-xs w-full rounded-xl bg-[#090d16] border border-slate-800/90 px-4 py-3 flex flex-col justify-center">
-                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="lg:max-w-xs w-full rounded-xl bg-[#ECFDF5] border border-emerald-200 px-4 py-3 flex flex-col justify-center">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#047857]">
+                  <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
                   <span>Sedang Berlangsung</span>
                 </div>
-                <p className="text-sm font-bold text-white truncate mt-1">
+                <p className="text-sm font-bold text-[#0F172A] truncate mt-1">
                   {activeAcaraObj.nama_acara}
                 </p>
-                <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-1">
+                <div className="flex items-center gap-3 text-[11px] text-[#475569] mt-1">
                   <span className="flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-slate-500" />
+                    <Calendar className="w-3 h-3 text-[#059669]" />
                     {activeAcaraObj.tanggal}
                   </span>
                   <span className="flex items-center gap-1 truncate">
-                    <MapPin className="w-3 h-3 text-slate-500" />
+                    <MapPin className="w-3 h-3 text-[#059669]" />
                     {activeAcaraObj.lokasi}
                   </span>
                 </div>
@@ -635,25 +635,25 @@ export default function AdminScanPage() {
 
           {/* Ringkasan Statistik Kehadiran Acara Aktif */}
           {selectedAcara && (
-            <div className="grid grid-cols-3 gap-3 pt-4 border-t border-slate-800/80">
-              <div className="rounded-xl bg-[#090d16] border border-slate-800/80 px-3.5 py-2.5">
-                <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="grid grid-cols-3 gap-3 pt-4 border-t border-sky-100">
+              <div className="rounded-xl bg-[#F0F9FF] border border-[#BAE6FD]/80 px-3.5 py-2.5">
+                <p className="text-[11px] text-[#475569] flex items-center gap-1.5 font-medium">
+                  <Users className="w-3.5 h-3.5 text-[#0284C7]" />
                   Total Hadir
                 </p>
-                <p className="text-lg sm:text-xl font-bold text-white mt-0.5">
+                <p className="text-lg sm:text-xl font-bold text-[#0F172A] mt-0.5">
                   {statsPresensi.total}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#090d16] border border-slate-800/80 px-3.5 py-2.5">
-                <p className="text-[11px] text-slate-400">Via QR Scan</p>
-                <p className="text-lg sm:text-xl font-bold text-emerald-400 mt-0.5">
+              <div className="rounded-xl bg-[#ECFDF5] border border-emerald-200 px-3.5 py-2.5">
+                <p className="text-[11px] text-[#047857] font-medium">Via QR Scan</p>
+                <p className="text-lg sm:text-xl font-bold text-[#059669] mt-0.5">
                   {statsPresensi.qrCount}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#090d16] border border-slate-800/80 px-3.5 py-2.5">
-                <p className="text-[11px] text-slate-400">Via Manual</p>
-                <p className="text-lg sm:text-xl font-bold text-slate-200 mt-0.5">
+              <div className="rounded-xl bg-[#F0F9FF] border border-[#BAE6FD]/80 px-3.5 py-2.5">
+                <p className="text-[11px] text-[#475569] font-medium">Via Manual</p>
+                <p className="text-lg sm:text-xl font-bold text-[#1E293B] mt-0.5">
                   {statsPresensi.manualCount}
                 </p>
               </div>
@@ -664,17 +664,17 @@ export default function AdminScanPage() {
         {/* Layout Grid 2 Kolom: Scan QR & Input Manual Terpadu */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Panel Scan QR */}
-          <section className="lg:col-span-6 bg-[#0f172a] p-6 rounded-2xl shadow-xl shadow-black/25 border border-slate-800/80 flex flex-col">
-            <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800/80">
+          <section className="lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD] flex flex-col">
+            <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-sky-100">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-emerald-200 flex items-center justify-center text-[#059669] shrink-0">
                   <ScanLine className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-white leading-snug">
+                  <h2 className="text-base sm:text-lg font-bold text-[#0F172A] leading-snug">
                     Pindai QR Generus
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#475569]">
                     Arahkan QR ke kamera atau pilih file gambar QR
                   </p>
                 </div>
@@ -684,8 +684,8 @@ export default function AdminScanPage() {
                 <span
                   className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${
                     isCameraActive
-                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                      : 'bg-slate-800/80 text-slate-400 border-slate-700'
+                      ? 'bg-[#ECFDF5] text-[#047857] border-emerald-300'
+                      : 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]'
                   }`}
                 >
                   {isCameraActive ? 'Kamera Aktif' : 'Siap Scan'}
@@ -694,16 +694,16 @@ export default function AdminScanPage() {
             </div>
 
             {!selectedAcara ? (
-              <div className="min-h-[260px] rounded-xl bg-[#090d16] border border-dashed border-slate-800 flex flex-col items-center justify-center text-slate-400 text-center text-sm p-6">
-                <QrCode className="w-10 h-10 text-slate-600 mb-3" />
-                <p className="font-medium text-slate-300">Belum ada acara dipilih</p>
-                <p className="text-xs text-slate-500 mt-1">
+              <div className="min-h-[260px] rounded-xl bg-[#F0F9FF]/70 border border-dashed border-[#BAE6FD] flex flex-col items-center justify-center text-[#475569] text-center text-sm p-6">
+                <QrCode className="w-10 h-10 text-sky-400 mb-3" />
+                <p className="font-semibold text-[#0F172A]">Belum ada acara dipilih</p>
+                <p className="text-xs text-[#64748B] mt-1">
                   Pilih acara presensi terlebih dahulu untuk mengaktifkan pemindai QR.
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-xl overflow-hidden bg-[#090d16] border border-slate-800 min-h-[230px] flex items-center justify-center">
+                <div className="rounded-xl overflow-hidden bg-[#F0F9FF] border border-[#BAE6FD] min-h-[230px] flex items-center justify-center">
                   <div id="reader" className="w-full" />
                 </div>
 
@@ -712,10 +712,10 @@ export default function AdminScanPage() {
                     type="button"
                     onClick={requestCameraAccess}
                     disabled={requestingCamera || scanningImage}
-                    className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500 cursor-pointer ${
+                    className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 cursor-pointer ${
                       isCameraActive
-                        ? 'bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-950/40'
-                        : 'bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-950/40'
+                        ? 'bg-rose-600 hover:bg-rose-700 shadow-sm shadow-rose-900/10'
+                        : 'bg-[#059669] hover:bg-[#047857] shadow-sm shadow-emerald-900/10'
                     }`}
                   >
                     {isCameraActive ? (
@@ -730,8 +730,8 @@ export default function AdminScanPage() {
                         : 'Aktifkan Kamera'}
                   </button>
 
-                  <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-[#090d16] px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-300">
-                    <ImageIcon className="h-4 w-4 text-emerald-400" />
+                  <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-emerald-300 hover:bg-[#ECFDF5] hover:text-[#047857]">
+                    <ImageIcon className="h-4 w-4 text-[#059669]" />
                     {scanningImage ? 'Memproses...' : 'Unggah Gambar QR'}
                     <input
                       type="file"
@@ -744,7 +744,7 @@ export default function AdminScanPage() {
                 </div>
 
                 {cameraError && (
-                  <p className="rounded-xl bg-rose-500/10 border border-rose-500/25 p-3 text-xs text-rose-300 leading-relaxed">
+                  <p className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 leading-relaxed">
                     {cameraError}
                   </p>
                 )}
@@ -753,16 +753,16 @@ export default function AdminScanPage() {
           </section>
 
           {/* Panel Input Manual Terpadu */}
-          <section className="lg:col-span-6 bg-[#0f172a] p-6 rounded-2xl shadow-xl shadow-black/25 border border-slate-800/80">
-            <div className="flex items-center gap-3 pb-4 mb-5 border-b border-slate-800/80">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+          <section className="lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD]">
+            <div className="flex items-center gap-3 pb-4 mb-5 border-b border-sky-100">
+              <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-emerald-200 flex items-center justify-center text-[#059669] shrink-0">
                 <ClipboardCheck className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-white leading-snug">
+                <h2 className="text-base sm:text-lg font-bold text-[#0F172A] leading-snug">
                   Input Presensi Manual
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#475569]">
                   Pilih generus terdaftar, atau pilih Lainnya jika belum terdaftar
                 </p>
               </div>
@@ -771,8 +771,8 @@ export default function AdminScanPage() {
             <form onSubmit={handleManualSubmit} className="space-y-4 text-xs sm:text-sm">
               {/* Filter Kelompok */}
               <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium mb-1.5 text-slate-300">
-                  <Filter className="w-3.5 h-3.5 text-emerald-400" /> Kelompok
+                <label className="flex items-center gap-1.5 text-sm font-medium mb-1.5 text-[#1E293B]">
+                  <Filter className="w-3.5 h-3.5 text-[#059669]" /> Kelompok
                 </label>
                 <select
                   value={selectedKelompokFilter}
@@ -786,7 +786,7 @@ export default function AdminScanPage() {
                       setKelompokBaru(nextKelompok)
                     }
                   }}
-                  className="w-full p-3 border border-slate-700/80 rounded-xl bg-[#090d16] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition"
+                  className="w-full p-3 border border-[#BAE6FD] rounded-xl bg-[#F0F9FF]/70 text-[#0F172A] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
                   disabled={!selectedAcara}
                 >
                   <option value="">-- Semua Kelompok --</option>
@@ -800,8 +800,8 @@ export default function AdminScanPage() {
 
               {/* Cari & Pilih Nama Generus / Lainnya */}
               <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium mb-1.5 text-slate-300">
-                  <Search className="w-3.5 h-3.5 text-emerald-400" /> Nama Generus
+                <label className="flex items-center gap-1.5 text-sm font-medium mb-1.5 text-[#1E293B]">
+                  <Search className="w-3.5 h-3.5 text-[#059669]" /> Nama Generus
                 </label>
                 <input
                   type="text"
@@ -814,13 +814,13 @@ export default function AdminScanPage() {
                     }
                   }}
                   disabled={!selectedAcara}
-                  className="w-full mb-2.5 p-3 border border-slate-700/80 rounded-xl bg-[#090d16] text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition"
+                  className="w-full mb-2.5 p-3 border border-[#BAE6FD] rounded-xl bg-[#F0F9FF]/70 text-[#0F172A] placeholder:text-[#64748B] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
                 />
 
                 <select
                   value={selectedGenerusId}
                   onChange={(e) => handleSelectGenerusChange(e.target.value)}
-                  className="w-full p-3 border border-slate-700/80 rounded-xl bg-[#090d16] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition"
+                  className="w-full p-3 border border-[#BAE6FD] rounded-xl bg-[#F0F9FF]/70 text-[#0F172A] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
                   disabled={!selectedAcara}
                 >
                   <option value="">
@@ -839,14 +839,14 @@ export default function AdminScanPage() {
 
               {/* Field Tambahan Otomatis Muncul Jika Memilih "Lainnya" */}
               {isLainnyaSelected && (
-                <div className="rounded-xl bg-[#090d16] border border-emerald-500/30 p-4 space-y-3.5">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+                <div className="rounded-xl bg-[#ECFDF5]/70 border border-emerald-300 p-4 space-y-3.5">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#047857]">
                     <UserPlus className="w-4 h-4 shrink-0" />
                     <span>Data Generus Baru (Otomatis Tersimpan & Tercatat Hadir)</span>
                   </div>
 
                   <div>
-                    <label className="block font-medium text-slate-300 mb-1.5">
+                    <label className="block font-medium text-[#1E293B] mb-1.5">
                       Nama Lengkap
                     </label>
                     <input
@@ -855,17 +855,17 @@ export default function AdminScanPage() {
                       value={namaBaru}
                       onChange={(e) => setNamaBaru(e.target.value)}
                       required={isLainnyaSelected}
-                      className="w-full p-3 border border-slate-700/80 rounded-xl bg-[#0f172a] text-slate-100 placeholder:text-slate-500 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                      className="w-full p-3 border border-[#BAE6FD] rounded-xl bg-white text-[#0F172A] placeholder:text-[#64748B] outline-none focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-medium text-slate-300 mb-1.5">Kelompok</label>
+                      <label className="block font-medium text-[#1E293B] mb-1.5">Kelompok</label>
                       <select
                         value={kelompokBaru}
                         onChange={(e) => setKelompokBaru(e.target.value)}
-                        className="w-full p-3 border border-slate-700/80 rounded-xl outline-none bg-[#0f172a] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                        className="w-full p-3 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
                       >
                         <option value="GONJEN 1">GONJEN 1</option>
                         <option value="GONJEN 2">GONJEN 2</option>
@@ -875,7 +875,7 @@ export default function AdminScanPage() {
                     </div>
 
                     <div>
-                      <label className="block font-medium text-slate-300 mb-1.5">
+                      <label className="block font-medium text-[#1E293B] mb-1.5">
                         Jenis Kelamin
                       </label>
                       <select
@@ -883,7 +883,7 @@ export default function AdminScanPage() {
                         onChange={(e) =>
                           setJkBaru(e.target.value as 'Laki-laki' | 'Perempuan')
                         }
-                        className="w-full p-3 border border-slate-700/80 rounded-xl outline-none bg-[#0f172a] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                        className="w-full p-3 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
                       >
                         <option value="Laki-laki">Laki-laki</option>
                         <option value="Perempuan">Perempuan</option>
@@ -893,13 +893,13 @@ export default function AdminScanPage() {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-medium text-slate-300 mb-1.5">
+                      <label className="block font-medium text-[#1E293B] mb-1.5">
                         Kelas / Usia
                       </label>
                       <select
                         value={kelasBaru}
                         onChange={(e) => setKelasBaru(e.target.value)}
-                        className="w-full p-3 border border-slate-700/80 rounded-xl outline-none bg-[#0f172a] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                        className="w-full p-3 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
                       >
                         <option value="Caberawit">Caberawit</option>
                         <option value="Pra Remaja">Pra Remaja</option>
@@ -910,7 +910,7 @@ export default function AdminScanPage() {
                     </div>
 
                     <div>
-                      <label className="block font-medium text-slate-300 mb-1.5">
+                      <label className="block font-medium text-[#1E293B] mb-1.5">
                         Status Sambung
                       </label>
                       <select
@@ -918,7 +918,7 @@ export default function AdminScanPage() {
                         onChange={(e) =>
                           setStatusSambungBaru(e.target.value as 'Mukim' | 'Sambang')
                         }
-                        className="w-full p-3 border border-slate-700/80 rounded-xl outline-none bg-[#0f172a] text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                        className="w-full p-3 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
                       >
                         <option value="Mukim">Mukim</option>
                         <option value="Sambang">Sambang</option>
@@ -931,7 +931,7 @@ export default function AdminScanPage() {
               <button
                 type="submit"
                 disabled={!canSubmitManual}
-                className="w-full py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-xs sm:text-sm transition shadow-lg shadow-emerald-950/40 disabled:shadow-none cursor-pointer"
+                className="w-full py-3 bg-[#059669] text-white rounded-xl font-semibold hover:bg-[#047857] disabled:bg-slate-200 disabled:text-slate-400 text-xs sm:text-sm transition shadow-sm shadow-emerald-900/10 disabled:shadow-none cursor-pointer"
               >
                 {submittingManual
                   ? 'Menyimpan...'
@@ -945,41 +945,41 @@ export default function AdminScanPage() {
 
         {/* Log Presensi Terakhir */}
         {selectedAcara && (
-          <section className="bg-[#0f172a] p-5 sm:p-6 rounded-2xl shadow-xl shadow-black/25 border border-slate-800/80">
+          <section className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD]">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-emerald-400" />
-                <h3 className="text-sm sm:text-base font-bold text-white">
+                <Clock className="w-4 h-4 text-[#059669]" />
+                <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
                   Kehadiran Terbaru Tercatat
                 </h3>
               </div>
-              <span className="text-xs text-slate-400">Menampilkan 5 data terakhir</span>
+              <span className="text-xs text-[#475569]">Menampilkan 5 data terakhir</span>
             </div>
 
             {recentCheckIns.length === 0 ? (
-              <p className="text-xs sm:text-sm text-slate-400 bg-[#090d16] border border-slate-800/80 rounded-xl p-4 text-center">
+              <p className="text-xs sm:text-sm text-[#475569] bg-[#F0F9FF]/70 border border-[#BAE6FD]/80 rounded-xl p-4 text-center">
                 Belum ada kehadiran tercatat untuk acara ini.
               </p>
             ) : (
-              <div className="divide-y divide-slate-800/80 rounded-xl bg-[#090d16] border border-slate-800/80 overflow-hidden">
+              <div className="divide-y divide-sky-100 rounded-xl bg-[#F0F9FF]/50 border border-[#BAE6FD] overflow-hidden">
                 {recentCheckIns.map((item) => (
                   <div
                     key={item.id}
-                    className="px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm"
+                    className="px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm bg-white/80"
                   >
                     <div className="min-w-0">
-                      <p className="font-semibold text-slate-100 truncate">
+                      <p className="font-semibold text-[#0F172A] truncate">
                         {item.generus?.nama || 'Generus'}
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-[#475569]">
                         {item.generus?.kelompok || '-'}
                       </p>
                     </div>
                     <span
                       className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${
                         item.metode === 'QR Scan'
-                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                          : 'bg-slate-800 text-slate-300 border-slate-700'
+                          ? 'bg-[#ECFDF5] text-[#047857] border-emerald-300'
+                          : 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]'
                       }`}
                     >
                       {item.metode}
@@ -993,7 +993,7 @@ export default function AdminScanPage() {
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-[#BAE6FD] bg-white/70 py-4 text-center text-xs text-[#475569]">
         Panel Admin • Generus Tamantirto 2026
       </footer>
     </div>
