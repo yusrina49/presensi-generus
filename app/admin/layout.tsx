@@ -24,40 +24,47 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   ]
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800">
+    <div className="min-h-screen w-full max-w-none bg-gradient-to-b from-[#F0F9FF] via-[#F4FAFD] to-[#ECFDF5]/60 flex flex-col font-sans text-[#0F172A]">
       {/* Header & Navbar Admin */}
-      <header className="bg-slate-900 text-white shadow-md sticky top-0 z-50 border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Baris Atas: Branding & Tombol Logout */}
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="p-1.5 bg-blue-600/20 text-blue-400 rounded-lg border border-blue-500/30">
+      <header className="bg-white/95 backdrop-blur-md text-[#0F172A] shadow-2xs sticky top-0 z-50 border-b border-[#BAE6FD]">
+        <div className="w-full max-w-none px-4 sm:px-6 lg:px-8">
+          {/* Baris Atas: Branding, Navigasi & Tombol Logout */}
+          <div className="flex items-center justify-between h-16 gap-3">
+            <Link href="/" className="flex items-center gap-2.5 shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-emerald-200 flex items-center justify-center text-[#059669]">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <div>
-                <h1 className="font-bold text-base tracking-wide text-slate-100">GENERUS TAMANTIRTO</h1>
-                <p className="text-[9px] text-slate-400 -mt-1 tracking-wider uppercase font-semibold">Panel Admin</p>
+              <div className="leading-none">
+                <h1 className="font-bold text-sm sm:text-base tracking-tight text-[#0F172A] whitespace-nowrap">
+                  GENERUS TAMANTIRTO
+                </h1>
+                <p className="text-[10px] text-[#047857] mt-1 tracking-wider uppercase font-semibold whitespace-nowrap">
+                  Panel Admin
+                </p>
               </div>
             </Link>
 
             {/* Navigasi Desktop */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-1.5">
               {navItems.map((item) => {
                 const Icon = item.icon
-                const isActive = pathname === item.href
+                const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`)
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition ${
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm whitespace-nowrap shrink-0 transition ${
                       isActive
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                        ? 'bg-[#ECFDF5] text-[#047857] border border-emerald-300 font-semibold shadow-2xs'
+                        : 'text-[#475569] font-medium border border-transparent hover:bg-[#F0F9FF] hover:text-[#0F172A]'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
-                    {item.name}
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? 'text-[#059669]' : 'text-[#64748B]'
+                      }`}
+                    />
+                    <span>{item.name}</span>
                   </Link>
                 )
               })}
@@ -65,46 +72,48 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
             {/* Logout Button */}
             <button
+              type="button"
               onClick={handleLogout}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white rounded-lg text-xs sm:text-sm font-medium transition border border-red-500/30"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition border border-rose-200 cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4 shrink-0" />
               <span>Logout</span>
             </button>
           </div>
 
-          {/* Baris Bawah: Navigasi Khusus Mode HP (Mobile Menu) */}
-          <div className="md:hidden flex overflow-x-auto py-2.5 gap-2 border-t border-slate-800 scrollbar-none">
+          {/* Baris Bawah: Navigasi Khusus Tablet & HP */}
+          <nav className="lg:hidden flex items-center overflow-x-auto py-2 gap-1.5 border-t border-sky-100">
             {navItems.map((item) => {
               const Icon = item.icon
-              const isActive = pathname === item.href
+              const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`)
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs whitespace-nowrap shrink-0 transition ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-sm font-semibold'
-                      : 'text-slate-300 bg-slate-800/80 hover:bg-slate-800'
+                      ? 'bg-[#ECFDF5] text-[#047857] border border-emerald-300 font-semibold'
+                      : 'text-[#475569] font-medium bg-[#F0F9FF] hover:bg-sky-100/70 hover:text-[#0F172A]'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                  {item.name}
+                  <Icon
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      isActive ? 'text-[#059669]' : 'text-[#64748B]'
+                    }`}
+                  />
+                  <span>{item.name}</span>
                 </Link>
               )
             })}
-          </div>
-
+          </nav>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-        {children}
-      </main>
+      <main className="flex-1 w-full max-w-none">{children}</main>
 
       {/* Footer */}
-      <footer className="bg-slate-900 border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+      <footer className="bg-white/80 border-t border-[#BAE6FD] py-4 text-center text-xs text-[#475569]">
         Generus Tamantirto 2026
       </footer>
     </div>
