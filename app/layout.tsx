@@ -27,9 +27,9 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="id" className="h-full bg-slate-950">
+    <html lang="id" className="h-full bg-[#F0F9FF]">
       <body
-        className={`${inter.className} h-full antialiased text-slate-100 bg-slate-950 selection:bg-emerald-500/30 selection:text-emerald-200`}
+        className={`${inter.className} h-full antialiased text-[#0F172A] bg-[#F0F9FF] selection:bg-emerald-200/70 selection:text-[#065F46]`}
       >
         <SessionTimeout />
         {children}
