@@ -547,8 +547,8 @@ export default function AdminScanPage() {
     !submittingManual
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-[#F0F9FF] via-[#F4FAFD] to-[#ECFDF5]/60 text-[#0F172A] flex flex-col">
-      <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 relative">
+    <div className="min-h-screen w-full max-w-none bg-gradient-to-b from-[#F0F9FF] via-[#F4FAFD] to-[#ECFDF5]/60 text-[#0F172A] flex flex-col justify-between">
+      <div className="flex-1 w-full max-w-none px-4 sm:px-6 lg:px-8 py-5 space-y-5 relative flex flex-col">
         {/* Toast Popup Notification Floating */}
         {toast.show && (
           <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md transition-all duration-300">
@@ -579,9 +579,9 @@ export default function AdminScanPage() {
         )}
 
         {/* Bagian Pilihan & Info Acara Aktif */}
-        <section className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD] space-y-5">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div className="flex-1">
+        <section className="bg-white p-5 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD] space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div className="lg:col-span-7">
               <label className="flex items-center gap-2 text-sm font-semibold text-[#0F172A] mb-2">
                 <Calendar className="w-4 h-4 text-[#059669]" />
                 Acara Presensi Aktif
@@ -611,7 +611,7 @@ export default function AdminScanPage() {
             </div>
 
             {activeAcaraObj && (
-              <div className="lg:max-w-xs w-full rounded-xl bg-[#ECFDF5] border border-emerald-200 px-4 py-3 flex flex-col justify-center">
+              <div className="lg:col-span-5 w-full rounded-xl bg-[#ECFDF5] border border-emerald-200 px-4 py-3 flex flex-col justify-center">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#047857]">
                   <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
                   <span>Sedang Berlangsung</span>
@@ -635,7 +635,7 @@ export default function AdminScanPage() {
 
           {/* Ringkasan Statistik Kehadiran Acara Aktif */}
           {selectedAcara && (
-            <div className="grid grid-cols-3 gap-3 pt-4 border-t border-sky-100">
+            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-sky-100">
               <div className="rounded-xl bg-[#F0F9FF] border border-[#BAE6FD]/80 px-3.5 py-2.5">
                 <p className="text-[11px] text-[#475569] flex items-center gap-1.5 font-medium">
                   <Users className="w-3.5 h-3.5 text-[#0284C7]" />
@@ -662,51 +662,66 @@ export default function AdminScanPage() {
         </section>
 
         {/* Layout Grid 2 Kolom: Scan QR & Input Manual Terpadu */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* Panel Scan QR */}
-          <section className="lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD] flex flex-col">
-            <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-sky-100">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-emerald-200 flex items-center justify-center text-[#059669] shrink-0">
-                  <ScanLine className="w-5 h-5" />
+          <section className="lg:col-span-6 h-full bg-white p-5 sm:p-6 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD] flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between gap-3 pb-4 mb-4 border-b border-sky-100">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-emerald-200 flex items-center justify-center text-[#059669] shrink-0">
+                    <ScanLine className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base sm:text-lg font-bold text-[#0F172A] leading-snug">
+                      Pindai QR Generus
+                    </h2>
+                    <p className="text-xs text-[#475569]">
+                      Arahkan QR ke kamera atau pilih file gambar QR
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-base sm:text-lg font-bold text-[#0F172A] leading-snug">
-                    Pindai QR Generus
-                  </h2>
-                  <p className="text-xs text-[#475569]">
-                    Arahkan QR ke kamera atau pilih file gambar QR
-                  </p>
-                </div>
+
+                {selectedAcara && (
+                  <span
+                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${
+                      isCameraActive
+                        ? 'bg-[#ECFDF5] text-[#047857] border-emerald-300'
+                        : 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]'
+                    }`}
+                  >
+                    {isCameraActive ? 'Kamera Aktif' : 'Siap Scan'}
+                  </span>
+                )}
               </div>
 
-              {selectedAcara && (
-                <span
-                  className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${
-                    isCameraActive
-                      ? 'bg-[#ECFDF5] text-[#047857] border-emerald-300'
-                      : 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]'
-                  }`}
-                >
-                  {isCameraActive ? 'Kamera Aktif' : 'Siap Scan'}
-                </span>
+              {!selectedAcara ? (
+                <div className="min-h-[210px] rounded-xl bg-[#F0F9FF]/70 border border-dashed border-[#BAE6FD] flex flex-col items-center justify-center text-[#475569] text-center text-sm p-6">
+                  <QrCode className="w-10 h-10 text-sky-400 mb-3" />
+                  <p className="font-semibold text-[#0F172A]">Belum ada acara dipilih</p>
+                  <p className="text-xs text-[#64748B] mt-1">
+                    Pilih acara presensi terlebih dahulu untuk mengaktifkan pemindai QR.
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-xl overflow-hidden bg-[#F0F9FF] border border-[#BAE6FD] min-h-[190px] flex items-center justify-center relative">
+                  <div id="reader" className="w-full" />
+                  {!isCameraActive && !scanningImage && (
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+                      <QrCode className="w-8 h-8 text-[#0284C7]/70 mb-1.5" />
+                      <p className="text-xs font-semibold text-[#0F172A]">
+                        Kamera belum diaktifkan
+                      </p>
+                      <p className="text-[11px] text-[#475569] mt-0.5">
+                        Klik tombol Aktifkan Kamera atau unggah file gambar QR di bawah
+                      </p>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 
-            {!selectedAcara ? (
-              <div className="min-h-[260px] rounded-xl bg-[#F0F9FF]/70 border border-dashed border-[#BAE6FD] flex flex-col items-center justify-center text-[#475569] text-center text-sm p-6">
-                <QrCode className="w-10 h-10 text-sky-400 mb-3" />
-                <p className="font-semibold text-[#0F172A]">Belum ada acara dipilih</p>
-                <p className="text-xs text-[#64748B] mt-1">
-                  Pilih acara presensi terlebih dahulu untuk mengaktifkan pemindai QR.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="rounded-xl overflow-hidden bg-[#F0F9FF] border border-[#BAE6FD] min-h-[230px] flex items-center justify-center">
-                  <div id="reader" className="w-full" />
-                </div>
-
+            {selectedAcara && (
+              <div className="space-y-3 pt-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
@@ -753,183 +768,188 @@ export default function AdminScanPage() {
           </section>
 
           {/* Panel Input Manual Terpadu */}
-          <section className="lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD]">
-            <div className="flex items-center gap-3 pb-4 mb-5 border-b border-sky-100">
-              <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-emerald-200 flex items-center justify-center text-[#059669] shrink-0">
-                <ClipboardCheck className="w-5 h-5" />
+          <section className="lg:col-span-6 h-full bg-white p-5 sm:p-6 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD] flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-3 pb-4 mb-4 border-b border-sky-100">
+                <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-emerald-200 flex items-center justify-center text-[#059669] shrink-0">
+                  <ClipboardCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-[#0F172A] leading-snug">
+                    Input Presensi Manual
+                  </h2>
+                  <p className="text-xs text-[#475569]">
+                    Pilih generus terdaftar, atau pilih Lainnya jika belum terdaftar
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-base sm:text-lg font-bold text-[#0F172A] leading-snug">
-                  Input Presensi Manual
-                </h2>
-                <p className="text-xs text-[#475569]">
-                  Pilih generus terdaftar, atau pilih Lainnya jika belum terdaftar
-                </p>
-              </div>
+
+              <form id="manual-presensi-form" onSubmit={handleManualSubmit} className="space-y-3.5 text-xs sm:text-sm">
+                {/* Filter Kelompok */}
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium mb-1.5 text-[#1E293B]">
+                    <Filter className="w-3.5 h-3.5 text-[#059669]" /> Kelompok
+                  </label>
+                  <select
+                    value={selectedKelompokFilter}
+                    onChange={(e) => {
+                      const nextKelompok = e.target.value
+                      setSelectedKelompokFilter(nextKelompok)
+                      if (!isLainnyaSelected) {
+                        setSelectedGenerusId('')
+                      }
+                      if (nextKelompok) {
+                        setKelompokBaru(nextKelompok)
+                      }
+                    }}
+                    className="w-full p-2.5 border border-[#BAE6FD] rounded-xl bg-[#F0F9FF]/70 text-[#0F172A] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
+                    disabled={!selectedAcara}
+                  >
+                    <option value="">-- Semua Kelompok --</option>
+                    {kelompokOptions.map((kel) => (
+                      <option key={kel} value={kel}>
+                        {kel}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Cari & Pilih Nama Generus / Lainnya */}
+                <div>
+                  <label className="flex items-center gap-1.5 text-sm font-medium mb-1.5 text-[#1E293B]">
+                    <Search className="w-3.5 h-3.5 text-[#059669]" /> Nama Generus
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ketik nama untuk menyaring daftar..."
+                    value={searchNama}
+                    onChange={(e) => {
+                      setSearchNama(e.target.value)
+                      if (!isLainnyaSelected) {
+                        setSelectedGenerusId('')
+                      }
+                    }}
+                    disabled={!selectedAcara}
+                    className="w-full mb-2 p-2.5 border border-[#BAE6FD] rounded-xl bg-[#F0F9FF]/70 text-[#0F172A] placeholder:text-[#64748B] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
+                  />
+
+                  <select
+                    value={selectedGenerusId}
+                    onChange={(e) => handleSelectGenerusChange(e.target.value)}
+                    className="w-full p-2.5 border border-[#BAE6FD] rounded-xl bg-[#F0F9FF]/70 text-[#0F172A] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
+                    disabled={!selectedAcara}
+                  >
+                    <option value="">
+                      -- Pilih Nama Generus ({filteredGenerusList.length} cocok) --
+                    </option>
+                    {filteredGenerusList.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.nama} {g.kelompok ? `(${g.kelompok})` : ''}
+                      </option>
+                    ))}
+                    <option value={LAINNYA_VALUE}>
+                      + Lainnya (Belum Terdaftar / Input Generus Baru)
+                    </option>
+                  </select>
+                </div>
+
+                {/* Field Tambahan Otomatis Muncul Jika Memilih "Lainnya" */}
+                {isLainnyaSelected && (
+                  <div className="rounded-xl bg-[#ECFDF5]/70 border border-emerald-300 p-4 space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#047857]">
+                      <UserPlus className="w-4 h-4 shrink-0" />
+                      <span>Data Generus Baru (Otomatis Tersimpan & Tercatat Hadir)</span>
+                    </div>
+
+                    <div>
+                      <label className="block font-medium text-[#1E293B] mb-1">
+                        Nama Lengkap
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Masukkan nama lengkap generus baru"
+                        value={namaBaru}
+                        onChange={(e) => setNamaBaru(e.target.value)}
+                        required={isLainnyaSelected}
+                        className="w-full p-2.5 border border-[#BAE6FD] rounded-xl bg-white text-[#0F172A] placeholder:text-[#64748B] outline-none focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-medium text-[#1E293B] mb-1">Kelompok</label>
+                        <select
+                          value={kelompokBaru}
+                          onChange={(e) => setKelompokBaru(e.target.value)}
+                          className="w-full p-2.5 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
+                        >
+                          <option value="GONJEN 1">GONJEN 1</option>
+                          <option value="GONJEN 2">GONJEN 2</option>
+                          <option value="KEMBARAN">KEMBARAN</option>
+                          <option value="SEMBUNG">SEMBUNG</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block font-medium text-[#1E293B] mb-1">
+                          Jenis Kelamin
+                        </label>
+                        <select
+                          value={jkBaru}
+                          onChange={(e) =>
+                            setJkBaru(e.target.value as 'Laki-laki' | 'Perempuan')
+                          }
+                          className="w-full p-2.5 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
+                        >
+                          <option value="Laki-laki">Laki-laki</option>
+                          <option value="Perempuan">Perempuan</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-medium text-[#1E293B] mb-1">
+                          Kelas / Usia
+                        </label>
+                        <select
+                          value={kelasBaru}
+                          onChange={(e) => setKelasBaru(e.target.value)}
+                          className="w-full p-2.5 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
+                        >
+                          <option value="Caberawit">Caberawit</option>
+                          <option value="Pra Remaja">Pra Remaja</option>
+                          <option value="Remaja">Remaja</option>
+                          <option value="Pra Nikah">Pra Nikah</option>
+                          <option value="Mandiri">Mandiri</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block font-medium text-[#1E293B] mb-1">
+                          Status Sambung
+                        </label>
+                        <select
+                          value={statusSambungBaru}
+                          onChange={(e) =>
+                            setStatusSambungBaru(e.target.value as 'Mukim' | 'Sambang')
+                          }
+                          className="w-full p-2.5 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
+                        >
+                          <option value="Mukim">Mukim</option>
+                          <option value="Sambang">Sambang</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </form>
             </div>
 
-            <form onSubmit={handleManualSubmit} className="space-y-4 text-xs sm:text-sm">
-              {/* Filter Kelompok */}
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium mb-1.5 text-[#1E293B]">
-                  <Filter className="w-3.5 h-3.5 text-[#059669]" /> Kelompok
-                </label>
-                <select
-                  value={selectedKelompokFilter}
-                  onChange={(e) => {
-                    const nextKelompok = e.target.value
-                    setSelectedKelompokFilter(nextKelompok)
-                    if (!isLainnyaSelected) {
-                      setSelectedGenerusId('')
-                    }
-                    if (nextKelompok) {
-                      setKelompokBaru(nextKelompok)
-                    }
-                  }}
-                  className="w-full p-3 border border-[#BAE6FD] rounded-xl bg-[#F0F9FF]/70 text-[#0F172A] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
-                  disabled={!selectedAcara}
-                >
-                  <option value="">-- Semua Kelompok --</option>
-                  {kelompokOptions.map((kel) => (
-                    <option key={kel} value={kel}>
-                      {kel}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Cari & Pilih Nama Generus / Lainnya */}
-              <div>
-                <label className="flex items-center gap-1.5 text-sm font-medium mb-1.5 text-[#1E293B]">
-                  <Search className="w-3.5 h-3.5 text-[#059669]" /> Nama Generus
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ketik nama untuk menyaring daftar..."
-                  value={searchNama}
-                  onChange={(e) => {
-                    setSearchNama(e.target.value)
-                    if (!isLainnyaSelected) {
-                      setSelectedGenerusId('')
-                    }
-                  }}
-                  disabled={!selectedAcara}
-                  className="w-full mb-2.5 p-3 border border-[#BAE6FD] rounded-xl bg-[#F0F9FF]/70 text-[#0F172A] placeholder:text-[#64748B] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
-                />
-
-                <select
-                  value={selectedGenerusId}
-                  onChange={(e) => handleSelectGenerusChange(e.target.value)}
-                  className="w-full p-3 border border-[#BAE6FD] rounded-xl bg-[#F0F9FF]/70 text-[#0F172A] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
-                  disabled={!selectedAcara}
-                >
-                  <option value="">
-                    -- Pilih Nama Generus ({filteredGenerusList.length} cocok) --
-                  </option>
-                  {filteredGenerusList.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.nama} {g.kelompok ? `(${g.kelompok})` : ''}
-                    </option>
-                  ))}
-                  <option value={LAINNYA_VALUE}>
-                    + Lainnya (Belum Terdaftar / Input Generus Baru)
-                  </option>
-                </select>
-              </div>
-
-              {/* Field Tambahan Otomatis Muncul Jika Memilih "Lainnya" */}
-              {isLainnyaSelected && (
-                <div className="rounded-xl bg-[#ECFDF5]/70 border border-emerald-300 p-4 space-y-3.5">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#047857]">
-                    <UserPlus className="w-4 h-4 shrink-0" />
-                    <span>Data Generus Baru (Otomatis Tersimpan & Tercatat Hadir)</span>
-                  </div>
-
-                  <div>
-                    <label className="block font-medium text-[#1E293B] mb-1.5">
-                      Nama Lengkap
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Masukkan nama lengkap generus baru"
-                      value={namaBaru}
-                      onChange={(e) => setNamaBaru(e.target.value)}
-                      required={isLainnyaSelected}
-                      className="w-full p-3 border border-[#BAE6FD] rounded-xl bg-white text-[#0F172A] placeholder:text-[#64748B] outline-none focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block font-medium text-[#1E293B] mb-1.5">Kelompok</label>
-                      <select
-                        value={kelompokBaru}
-                        onChange={(e) => setKelompokBaru(e.target.value)}
-                        className="w-full p-3 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
-                      >
-                        <option value="GONJEN 1">GONJEN 1</option>
-                        <option value="GONJEN 2">GONJEN 2</option>
-                        <option value="KEMBARAN">KEMBARAN</option>
-                        <option value="SEMBUNG">SEMBUNG</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block font-medium text-[#1E293B] mb-1.5">
-                        Jenis Kelamin
-                      </label>
-                      <select
-                        value={jkBaru}
-                        onChange={(e) =>
-                          setJkBaru(e.target.value as 'Laki-laki' | 'Perempuan')
-                        }
-                        className="w-full p-3 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
-                      >
-                        <option value="Laki-laki">Laki-laki</option>
-                        <option value="Perempuan">Perempuan</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block font-medium text-[#1E293B] mb-1.5">
-                        Kelas / Usia
-                      </label>
-                      <select
-                        value={kelasBaru}
-                        onChange={(e) => setKelasBaru(e.target.value)}
-                        className="w-full p-3 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
-                      >
-                        <option value="Caberawit">Caberawit</option>
-                        <option value="Pra Remaja">Pra Remaja</option>
-                        <option value="Remaja">Remaja</option>
-                        <option value="Pra Nikah">Pra Nikah</option>
-                        <option value="Mandiri">Mandiri</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block font-medium text-[#1E293B] mb-1.5">
-                        Status Sambung
-                      </label>
-                      <select
-                        value={statusSambungBaru}
-                        onChange={(e) =>
-                          setStatusSambungBaru(e.target.value as 'Mukim' | 'Sambang')
-                        }
-                        className="w-full p-3 border border-[#BAE6FD] rounded-xl outline-none bg-white text-[#0F172A] focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
-                      >
-                        <option value="Mukim">Mukim</option>
-                        <option value="Sambang">Sambang</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              )}
-
+            <div className="pt-4">
               <button
                 type="submit"
+                form="manual-presensi-form"
                 disabled={!canSubmitManual}
                 className="w-full py-3 bg-[#059669] text-white rounded-xl font-semibold hover:bg-[#047857] disabled:bg-slate-200 disabled:text-slate-400 text-xs sm:text-sm transition shadow-sm shadow-emerald-900/10 disabled:shadow-none cursor-pointer"
               >
@@ -939,55 +959,57 @@ export default function AdminScanPage() {
                     ? 'Simpan Generus & Catat Hadir'
                     : 'Catat Kehadiran'}
               </button>
-            </form>
+            </div>
           </section>
         </div>
 
         {/* Log Presensi Terakhir */}
         {selectedAcara && (
-          <section className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD]">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-[#059669]" />
-                <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
-                  Kehadiran Terbaru Tercatat
-                </h3>
+          <section className="bg-white p-5 rounded-2xl shadow-sm shadow-sky-900/5 border border-[#BAE6FD] flex-1 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between gap-3 mb-3.5">
+                <div className="flex items-center gap-2.5">
+                  <Clock className="w-4 h-4 text-[#059669]" />
+                  <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
+                    Kehadiran Terbaru Tercatat
+                  </h3>
+                </div>
+                <span className="text-xs text-[#475569]">Menampilkan 5 data terakhir</span>
               </div>
-              <span className="text-xs text-[#475569]">Menampilkan 5 data terakhir</span>
-            </div>
 
-            {recentCheckIns.length === 0 ? (
-              <p className="text-xs sm:text-sm text-[#475569] bg-[#F0F9FF]/70 border border-[#BAE6FD]/80 rounded-xl p-4 text-center">
-                Belum ada kehadiran tercatat untuk acara ini.
-              </p>
-            ) : (
-              <div className="divide-y divide-sky-100 rounded-xl bg-[#F0F9FF]/50 border border-[#BAE6FD] overflow-hidden">
-                {recentCheckIns.map((item) => (
-                  <div
-                    key={item.id}
-                    className="px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm bg-white/80"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-semibold text-[#0F172A] truncate">
-                        {item.generus?.nama || 'Generus'}
-                      </p>
-                      <p className="text-[11px] text-[#475569]">
-                        {item.generus?.kelompok || '-'}
-                      </p>
-                    </div>
-                    <span
-                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${
-                        item.metode === 'QR Scan'
-                          ? 'bg-[#ECFDF5] text-[#047857] border-emerald-300'
-                          : 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]'
-                      }`}
+              {recentCheckIns.length === 0 ? (
+                <p className="text-xs sm:text-sm text-[#475569] bg-[#F0F9FF]/70 border border-[#BAE6FD]/80 rounded-xl p-4 text-center">
+                  Belum ada kehadiran tercatat untuk acara ini.
+                </p>
+              ) : (
+                <div className="divide-y divide-sky-100 rounded-xl bg-[#F0F9FF]/50 border border-[#BAE6FD] overflow-hidden">
+                  {recentCheckIns.map((item) => (
+                    <div
+                      key={item.id}
+                      className="px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm bg-white/80"
                     >
-                      {item.metode}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#0F172A] truncate">
+                          {item.generus?.nama || 'Generus'}
+                        </p>
+                        <p className="text-[11px] text-[#475569]">
+                          {item.generus?.kelompok || '-'}
+                        </p>
+                      </div>
+                      <span
+                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border shrink-0 ${
+                          item.metode === 'QR Scan'
+                            ? 'bg-[#ECFDF5] text-[#047857] border-emerald-300'
+                            : 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]'
+                        }`}
+                      >
+                        {item.metode}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </section>
         )}
       </div>
