@@ -583,15 +583,15 @@ export default function AdminGenerusPage() {
   }, [generusList, selectedKelompok, selectedJenisKelamin])
 
   return (
-    <div className="min-h-screen w-full bg-[#090d16] text-slate-100 flex flex-col">
+    <div className="min-h-full w-full max-w-none bg-gradient-to-b from-[#F0F9FF] via-[#F4FAFD] to-[#ECFDF5]/60 text-[#0F172A] flex flex-col">
       {/* Toast Notification */}
       {toast.show && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md transition-all duration-300">
           <div
-            className={`p-4 rounded-2xl shadow-2xl border flex items-center justify-between gap-3 text-white backdrop-blur-md ${
+            className={`p-4 rounded-2xl shadow-xl border flex items-center justify-between gap-3 text-white ${
               toast.type === 'success'
-                ? 'bg-emerald-600/95 border-emerald-400/40'
-                : 'bg-rose-600/95 border-rose-400/40'
+                ? 'bg-[#059669] border-emerald-300/60 shadow-emerald-900/15'
+                : 'bg-rose-600 border-rose-300/60 shadow-rose-900/15'
             }`}
           >
             <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
@@ -613,15 +613,15 @@ export default function AdminGenerusPage() {
         </div>
       )}
 
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div className="flex-1 w-full max-w-none px-4 sm:px-6 lg:px-8 py-6 space-y-5">
         {/* Header & Action Bar */}
-        <section className="bg-[#0f172a] p-5 sm:p-6 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/25 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <section className="bg-white p-5 sm:p-6 rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
               Data Generus
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Kelola data anggota generus, komposisi laki-laki & perempuan, serta kode QR presensi.
+            <p className="text-xs sm:text-sm text-[#475569] mt-1">
+              Kelola data anggota generus, komposisi laki-laki &amp; perempuan, serta kode QR presensi.
             </p>
           </div>
 
@@ -629,28 +629,28 @@ export default function AdminGenerusPage() {
             <button
               type="button"
               onClick={handleExportExcel}
-              className="px-3.5 py-2.5 bg-[#090d16] hover:bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2.5 bg-[#F0F9FF] hover:bg-[#ECFDF5] text-[#0F172A] hover:text-[#047857] border border-[#BAE6FD] hover:border-emerald-300 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
             >
-              <Download className="w-4 h-4 text-emerald-400" /> Export Data
+              <Download className="w-4 h-4 text-[#059669]" /> Export Data
             </button>
             <button
               type="button"
               onClick={handleDownloadTemplate}
-              className="px-3.5 py-2.5 bg-[#090d16] hover:bg-slate-800 text-slate-200 border border-slate-700/80 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2.5 bg-[#F0F9FF] hover:bg-[#ECFDF5] text-[#0F172A] hover:text-[#047857] border border-[#BAE6FD] hover:border-emerald-300 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-400" /> Template Excel
+              <FileSpreadsheet className="w-4 h-4 text-[#059669]" /> Template Excel
             </button>
             <button
               type="button"
               onClick={() => setIsImportModalOpen(true)}
-              className="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2.5 bg-[#F0F9FF] hover:bg-[#ECFDF5] text-[#0F172A] hover:text-[#047857] border border-[#BAE6FD] hover:border-emerald-300 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
             >
-              <Upload className="w-4 h-4 text-emerald-400" /> Import Data
+              <Upload className="w-4 h-4 text-[#059669]" /> Import Data
             </button>
             <button
               type="button"
               onClick={openAddModal}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-emerald-950/40 cursor-pointer"
+              className="px-4 py-2.5 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm shadow-emerald-900/10 cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Tambah Manual
             </button>
@@ -659,52 +659,52 @@ export default function AdminGenerusPage() {
 
         {/* Ringkasan Statistik: Total, Laki-laki, Perempuan */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
+          <div className="bg-white p-5 rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">
                 Total Generus{' '}
                 {selectedKelompok !== 'Semua Kelompok' ? `(${selectedKelompok})` : ''}
               </p>
-              <p className="text-2xl font-bold text-white mt-1">{totalGenerus}</p>
+              <p className="text-2xl font-bold text-[#0F172A] mt-1">{totalGenerus}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-[#ECFDF5] border border-emerald-200 text-[#059669] flex items-center justify-center">
               <Users className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
+          <div className="bg-white p-5 rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">
                 Laki-laki
               </p>
-              <p className="text-2xl font-bold text-sky-400 mt-1">{totalLakiLaki}</p>
+              <p className="text-2xl font-bold text-[#0284C7] mt-1">{totalLakiLaki}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center">
               <UserCheck className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
+          <div className="bg-white p-5 rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">
                 Perempuan
               </p>
-              <p className="text-2xl font-bold text-pink-400 mt-1">{totalPerempuan}</p>
+              <p className="text-2xl font-bold text-[#059669] mt-1">{totalPerempuan}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-pink-500/10 border border-pink-500/20 text-pink-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-[#ECFDF5] border border-emerald-200 text-[#059669] flex items-center justify-center">
               <UserCheck className="w-5 h-5" />
             </div>
           </div>
         </section>
 
         {/* Filter Jenjang Kelas (Klik untuk Filter) */}
-        <section className="bg-[#0f172a] px-5 py-3.5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 mr-2 uppercase tracking-wider">
-            <GraduationCap className="w-4 h-4 text-emerald-400" />
+        <section className="bg-white px-5 py-3.5 rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#475569] mr-2 uppercase tracking-wider">
+            <GraduationCap className="w-4 h-4 text-[#059669]" />
             <span>Jenjang Kelas:</span>
           </div>
           {Object.keys(rekapKelas).length === 0 ? (
-            <span className="text-xs text-slate-500 font-medium">Tidak ada data</span>
+            <span className="text-xs text-[#64748B] font-medium">Tidak ada data</span>
           ) : (
             Object.entries(rekapKelas).map(([kelasName, count]) => {
               const active = selectedKelasChip === kelasName
@@ -715,16 +715,16 @@ export default function AdminGenerusPage() {
                   onClick={() => setSelectedKelasChip(active ? '' : kelasName)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${
                     active
-                      ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
-                      : 'bg-[#090d16] hover:bg-slate-800/80 border-slate-800 text-slate-300'
+                      ? 'bg-[#ECFDF5] text-[#047857] border-emerald-400 font-semibold'
+                      : 'bg-[#F0F9FF] hover:bg-[#ECFDF5]/70 border-[#BAE6FD] text-[#1E293B]'
                   }`}
                 >
                   <span>{kelasName}</span>
                   <span
                     className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full min-w-[20px] text-center ${
                       active
-                        ? 'bg-emerald-500 text-slate-950'
-                        : 'bg-slate-800 text-emerald-400'
+                        ? 'bg-[#059669] text-white'
+                        : 'bg-white text-[#047857] border border-emerald-200'
                     }`}
                   >
                     {count}
@@ -736,25 +736,25 @@ export default function AdminGenerusPage() {
         </section>
 
         {/* Filter & Search Bar */}
-        <section className="bg-[#0f172a] p-4 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <section className="bg-white p-4 rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div className="relative w-full lg:w-80">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#64748B]" />
             <input
               type="text"
               placeholder="Cari nama, kelompok, atau kelas..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-[#090d16] border border-slate-700/80 rounded-xl text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition"
+              className="w-full pl-10 pr-4 py-2.5 bg-[#F0F9FF]/70 border border-[#BAE6FD] rounded-xl text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex items-center gap-2 flex-1 sm:flex-initial">
-              <Filter className="w-4 h-4 text-emerald-400 shrink-0" />
+              <Filter className="w-4 h-4 text-[#059669] shrink-0" />
               <select
                 value={selectedKelompok}
                 onChange={(e) => setSelectedKelompok(e.target.value)}
-                className="w-full sm:w-auto px-3 py-2.5 bg-[#090d16] border border-slate-700/80 rounded-xl text-xs sm:text-sm font-medium text-slate-200 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                className="w-full sm:w-auto px-3 py-2.5 bg-[#F0F9FF]/70 border border-[#BAE6FD] rounded-xl text-xs sm:text-sm font-medium text-[#0F172A] outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
               >
                 <option value="Semua Kelompok">Semua Kelompok</option>
                 {kelompokList.map((kel) => (
@@ -768,7 +768,7 @@ export default function AdminGenerusPage() {
             <select
               value={selectedJenisKelamin}
               onChange={(e) => setSelectedJenisKelamin(e.target.value)}
-              className="flex-1 sm:flex-initial px-3 py-2.5 bg-[#090d16] border border-slate-700/80 rounded-xl text-xs sm:text-sm font-medium text-slate-200 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+              className="flex-1 sm:flex-initial px-3 py-2.5 bg-[#F0F9FF]/70 border border-[#BAE6FD] rounded-xl text-xs sm:text-sm font-medium text-[#0F172A] outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
             >
               <option value="Semua Gender">Semua Gender</option>
               <option value="Laki-laki">Laki-laki</option>
@@ -779,9 +779,9 @@ export default function AdminGenerusPage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-3 py-2.5 bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                className="px-3 py-2.5 bg-[#F0F9FF] hover:bg-sky-100/70 text-[#1E293B] border border-[#BAE6FD] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset
+                <RotateCcw className="w-3.5 h-3.5 text-[#0284C7]" /> Reset
               </button>
             )}
           </div>
@@ -789,15 +789,15 @@ export default function AdminGenerusPage() {
 
         {/* Bar Aksi Massal Saat Ada Data Terpilih */}
         {selectedIds.length > 0 && (
-          <section className="bg-rose-950/35 border border-rose-500/35 px-4 py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs sm:text-sm font-semibold text-rose-200">
+          <section className="bg-rose-50 border border-rose-200 px-4 py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs sm:text-sm font-semibold text-rose-800">
               {selectedIds.length} data generus dipilih
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedIds([])}
-                className="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 text-slate-200 text-xs font-semibold transition cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50/60 text-[#1E293B] border border-rose-200 text-xs font-semibold transition cursor-pointer"
               >
                 Batal Pilih
               </button>
@@ -805,7 +805,7 @@ export default function AdminGenerusPage() {
                 type="button"
                 onClick={handleBulkDelete}
                 disabled={deletingBulk}
-                className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-lg shadow-rose-950/50 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {deletingBulk ? 'Menghapus...' : `Hapus Terpilih (${selectedIds.length})`}
@@ -815,15 +815,15 @@ export default function AdminGenerusPage() {
         )}
 
         {/* Tabel Data Generus dengan Sticky Header */}
-        <section className="bg-[#0f172a] rounded-2xl border border-slate-800/80 shadow-xl shadow-black/25 overflow-hidden">
-          <div className="px-5 py-3 border-b border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-            <span>Daftar Anggota Generus</span>
+        <section className="bg-white rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-sky-100 flex items-center justify-between text-xs text-[#475569]">
+            <span className="font-semibold text-[#0F172A]">Daftar Anggota Generus</span>
             <span>Menampilkan {filteredGenerus.length} data</span>
           </div>
 
           <div className="max-h-[600px] overflow-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="sticky top-0 z-10 bg-[#090d16] border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase tracking-wider shadow-sm">
+              <thead className="sticky top-0 z-10 bg-[#F0F9FF] border-b border-[#BAE6FD] text-[11px] font-bold text-[#1E293B] uppercase tracking-wider">
                 <tr>
                   <th className="py-3.5 pl-4 pr-2 w-10">
                     <input
@@ -831,7 +831,7 @@ export default function AdminGenerusPage() {
                       checked={allVisibleSelected}
                       onChange={toggleSelectAllVisible}
                       aria-label="Pilih semua data yang tampil"
-                      className="w-4 h-4 rounded border-slate-600 bg-[#0f172a] text-emerald-500 focus:ring-emerald-500 accent-emerald-500 cursor-pointer"
+                      className="w-4 h-4 rounded border-[#BAE6FD] bg-white text-[#059669] focus:ring-emerald-500 accent-[#059669] cursor-pointer"
                     />
                   </th>
                   <th className="py-3.5 px-4">Nama Lengkap</th>
@@ -843,16 +843,16 @@ export default function AdminGenerusPage() {
                   <th className="py-3.5 px-4 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70 text-xs sm:text-sm">
+              <tbody className="divide-y divide-sky-100 text-xs sm:text-sm">
                 {loading ? (
                   <tr>
-                    <td colSpan={8} className="py-10 text-center text-slate-400 font-medium">
+                    <td colSpan={8} className="py-10 text-center text-[#475569] font-medium">
                       Memuat data generus...
                     </td>
                   </tr>
                 ) : filteredGenerus.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-10 text-center text-slate-400 font-medium">
+                    <td colSpan={8} className="py-10 text-center text-[#475569] font-medium">
                       Data tidak ditemukan.
                     </td>
                   </tr>
@@ -866,7 +866,7 @@ export default function AdminGenerusPage() {
                       <tr
                         key={item.id || `${item.nama}-${item.kelompok}`}
                         className={`transition ${
-                          isChecked ? 'bg-emerald-500/10' : 'hover:bg-slate-800/40'
+                          isChecked ? 'bg-[#ECFDF5]/80' : 'hover:bg-[#F0F9FF]/60'
                         }`}
                       >
                         <td className="py-3.5 pl-4 pr-2">
@@ -876,12 +876,12 @@ export default function AdminGenerusPage() {
                             disabled={!item.id}
                             onChange={() => toggleSelectOne(item.id)}
                             aria-label={`Pilih ${item.nama}`}
-                            className="w-4 h-4 rounded border-slate-600 bg-[#090d16] text-emerald-500 focus:ring-emerald-500 accent-emerald-500 cursor-pointer disabled:opacity-40"
+                            className="w-4 h-4 rounded border-[#BAE6FD] bg-white text-[#059669] focus:ring-emerald-500 accent-[#059669] cursor-pointer disabled:opacity-40"
                           />
                         </td>
-                        <td className="py-3.5 px-4 font-semibold text-white">{item.nama}</td>
-                        <td className="py-3.5 px-4 text-slate-300 font-medium">
-                          <span className="px-2.5 py-1 bg-[#090d16] text-slate-200 border border-slate-700/80 rounded-lg text-xs">
+                        <td className="py-3.5 px-4 font-semibold text-[#0F172A]">{item.nama}</td>
+                        <td className="py-3.5 px-4 text-[#1E293B] font-medium">
+                          <span className="px-2.5 py-1 bg-[#F0F9FF] text-[#0369A1] border border-[#BAE6FD] rounded-lg text-xs font-semibold">
                             {item.kelompok || '-'}
                           </span>
                         </td>
@@ -889,38 +889,40 @@ export default function AdminGenerusPage() {
                           <span
                             className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                               isFemale
-                                ? 'bg-pink-500/10 text-pink-300 border-pink-500/25'
-                                : 'bg-sky-500/10 text-sky-300 border-sky-500/25'
+                                ? 'bg-pink-50 text-pink-700 border-pink-200'
+                                : 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]'
                             }`}
                           >
                             {normalizeJenisKelamin(item.jenis_kelamin)}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-300 font-medium">
+                        <td className="py-3.5 px-4 text-[#475569] font-medium">
                           {item.kelas || '-'}
                         </td>
                         <td className="py-3.5 px-4">
                           <span
                             className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                               isSambang
-                                ? 'bg-amber-500/10 text-amber-300 border-amber-500/25'
-                                : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : 'bg-[#ECFDF5] text-[#047857] border-emerald-200'
                             }`}
                           >
                             {item.status_sambung || 'Mukim'}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-center font-mono text-emerald-400/90 text-xs">
-                          {item.qr_code_id ||
-                            item.qr_code ||
-                            (item.id ? item.id.slice(0, 6).toUpperCase() : '-')}
+                        <td className="py-3.5 px-4 text-center">
+                          <span className="inline-block px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#047857] border border-emerald-200 font-mono font-semibold text-xs">
+                            {item.qr_code_id ||
+                              item.qr_code ||
+                              (item.id ? item.id.slice(0, 6).toUpperCase() : '-')}
+                          </span>
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                          <div className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#090d16] border border-slate-800 p-1">
+                          <div className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] p-1">
                             <button
                               type="button"
                               onClick={() => openEditModal(item)}
-                              className="px-2 py-1 text-emerald-400 hover:bg-emerald-500/15 rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer"
+                              className="px-2 py-1 text-[#047857] hover:bg-[#ECFDF5] rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer"
                               title="Edit"
                             >
                               <Edit className="w-3.5 h-3.5" />
@@ -929,7 +931,7 @@ export default function AdminGenerusPage() {
                             <button
                               type="button"
                               onClick={() => item.id && handleDelete(item.id, item.nama)}
-                              className="px-2 py-1 text-rose-400 hover:bg-rose-500/15 rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer"
+                              className="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer"
                               title="Hapus"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -945,20 +947,20 @@ export default function AdminGenerusPage() {
             </table>
           </div>
         </section>
-      </main>
+      </div>
 
       {/* Modal CRUD Manual */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] rounded-2xl border border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-white">
+        <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-[#BAE6FD] shadow-2xl max-w-md w-full p-6 space-y-4 text-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-sky-100 pb-3">
+              <h3 className="text-base font-bold text-[#0F172A]">
                 {editingData ? 'Edit Data Generus' : 'Tambah Generus Manual'}
               </h3>
               <button
                 type="button"
                 onClick={closeModal}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="p-1 text-[#475569] hover:text-[#0F172A] rounded-lg hover:bg-[#F0F9FF] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -966,7 +968,7 @@ export default function AdminGenerusPage() {
 
             <form onSubmit={handleSaveManual} className="space-y-4 text-xs sm:text-sm">
               <div>
-                <label className="block font-semibold text-slate-300 mb-1.5">
+                <label className="block font-semibold text-[#1E293B] mb-1.5">
                   Nama Lengkap
                 </label>
                 <input
@@ -975,19 +977,19 @@ export default function AdminGenerusPage() {
                   value={formData.nama}
                   onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
                   placeholder="Masukkan nama lengkap..."
-                  className="w-full px-3.5 py-2.5 bg-[#090d16] border border-slate-700/80 text-slate-100 placeholder:text-slate-500 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                  className="w-full px-3.5 py-2.5 bg-[#F0F9FF]/70 border border-[#BAE6FD] text-[#0F172A] placeholder:text-[#64748B] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-300 mb-1.5">
+                  <label className="block font-semibold text-[#1E293B] mb-1.5">
                     Kelompok
                   </label>
                   <select
                     value={formData.kelompok}
                     onChange={(e) => setFormData({ ...formData, kelompok: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-700/80 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-[#090d16] text-slate-100 transition"
+                    className="w-full px-3.5 py-2.5 border border-[#BAE6FD] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 bg-[#F0F9FF]/70 text-[#0F172A] transition"
                   >
                     {KELOMPOK_OPTIONS.map((kel) => (
                       <option key={kel} value={kel}>
@@ -998,7 +1000,7 @@ export default function AdminGenerusPage() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-300 mb-1.5">
+                  <label className="block font-semibold text-[#1E293B] mb-1.5">
                     Status Sambung
                   </label>
                   <select
@@ -1009,7 +1011,7 @@ export default function AdminGenerusPage() {
                         status_sambung: e.target.value as 'Mukim' | 'Sambang',
                       })
                     }
-                    className="w-full px-3.5 py-2.5 border border-slate-700/80 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-[#090d16] text-slate-100 transition"
+                    className="w-full px-3.5 py-2.5 border border-[#BAE6FD] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 bg-[#F0F9FF]/70 text-[#0F172A] transition"
                   >
                     <option value="Mukim">Mukim</option>
                     <option value="Sambang">Sambang</option>
@@ -1019,7 +1021,7 @@ export default function AdminGenerusPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-300 mb-1.5">
+                  <label className="block font-semibold text-[#1E293B] mb-1.5">
                     Jenis Kelamin
                   </label>
                   <select
@@ -1027,7 +1029,7 @@ export default function AdminGenerusPage() {
                     onChange={(e) =>
                       setFormData({ ...formData, jenis_kelamin: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 border border-slate-700/80 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-[#090d16] text-slate-100 transition"
+                    className="w-full px-3.5 py-2.5 border border-[#BAE6FD] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 bg-[#F0F9FF]/70 text-[#0F172A] transition"
                   >
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
@@ -1035,13 +1037,13 @@ export default function AdminGenerusPage() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-300 mb-1.5">
+                  <label className="block font-semibold text-[#1E293B] mb-1.5">
                     Kelas / Tingkat
                   </label>
                   <select
                     value={formData.kelas}
                     onChange={(e) => setFormData({ ...formData, kelas: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-slate-700/80 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-[#090d16] text-slate-100 transition"
+                    className="w-full px-3.5 py-2.5 border border-[#BAE6FD] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 bg-[#F0F9FF]/70 text-[#0F172A] transition"
                   >
                     {KELAS_OPTIONS.map((kelas) => (
                       <option key={kelas} value={kelas}>
@@ -1056,14 +1058,14 @@ export default function AdminGenerusPage() {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold transition cursor-pointer"
+                  className="px-4 py-2 bg-[#F0F9FF] hover:bg-sky-100/70 text-[#1E293B] border border-[#BAE6FD] rounded-xl font-semibold transition cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingManual}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl font-semibold transition flex items-center gap-1 cursor-pointer"
+                  className="px-4 py-2 bg-[#059669] hover:bg-[#047857] disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-xl font-semibold transition flex items-center gap-1 cursor-pointer"
                 >
                   <Check className="w-4 h-4" /> {savingManual ? 'Menyimpan...' : 'Simpan'}
                 </button>
@@ -1075,10 +1077,10 @@ export default function AdminGenerusPage() {
 
       {/* Modal Import Data Excel */}
       {isImportModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] rounded-2xl border border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-white">
+        <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-[#BAE6FD] shadow-2xl max-w-md w-full p-6 space-y-4 text-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-sky-100 pb-3">
+              <h3 className="text-base font-bold text-[#0F172A]">
                 Import Data Generus (.xlsx / .csv)
               </h3>
               <button
@@ -1087,24 +1089,24 @@ export default function AdminGenerusPage() {
                   setIsImportModalOpen(false)
                   setImportFile(null)
                 }}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="p-1 text-[#475569] hover:text-[#0F172A] rounded-lg hover:bg-[#F0F9FF] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="space-y-4 text-xs sm:text-sm">
-              <p className="text-slate-400">
+              <p className="text-[#475569]">
                 Data dengan nama dan kelompok yang sudah terdaftar akan dilewati otomatis agar
                 tidak ganda. Data berstatus Sambang akan otomatis terhapus setelah 7 hari.
               </p>
 
-              <div className="border-2 border-dashed border-slate-700/80 p-6 rounded-2xl text-center bg-[#090d16]">
+              <div className="border-2 border-dashed border-[#BAE6FD] p-6 rounded-2xl text-center bg-[#F0F9FF]/60">
                 <input
                   type="file"
                   accept=".xlsx, .csv"
                   onChange={(e) => setImportFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/15 file:text-emerald-300 hover:file:bg-emerald-500/25 cursor-pointer"
+                  className="w-full text-xs text-[#475569] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border file:border-emerald-200 file:text-xs file:font-semibold file:bg-[#ECFDF5] file:text-[#047857] hover:file:bg-emerald-100 cursor-pointer"
                 />
               </div>
 
@@ -1115,7 +1117,7 @@ export default function AdminGenerusPage() {
                     setIsImportModalOpen(false)
                     setImportFile(null)
                   }}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold transition cursor-pointer"
+                  className="px-4 py-2 bg-[#F0F9FF] hover:bg-sky-100/70 text-[#1E293B] border border-[#BAE6FD] rounded-xl font-semibold transition cursor-pointer"
                 >
                   Batal
                 </button>
@@ -1123,19 +1125,6 @@ export default function AdminGenerusPage() {
                   type="button"
                   onClick={handleImportExcel}
                   disabled={uploading || !importFile}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 bg-[#059669] hover:bg-[#047857] disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-xl font-semibold transition flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Upload className="w-4 h-4" /> {uploading ? 'Mengunggah...' : 'Unggah Data'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <footer className="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
-        Panel Admin • Generus Tamantirto 2026
-      </footer>
-    </div>
-  )
-}
+                  <Upload className="w-
