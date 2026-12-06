@@ -1013,11 +1013,5 @@ export default function AdminScanPage() {
           </section>
         )}
       </div>
-
-      {/* Footer */}
-      <footer className="border-t border-[#BAE6FD] bg-white/70 py-4 text-center text-xs text-[#475569]">
-        Panel Admin • Generus Tamantirto 2026
-      </footer>
-    </div>
   )
 }
