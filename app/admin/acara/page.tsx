@@ -456,15 +456,15 @@ export default function AdminAcaraPage() {
   )
 
   return (
-    <div className="min-h-screen w-full bg-[#090d16] text-slate-100 flex flex-col">
+    <div className="min-h-full w-full max-w-none bg-gradient-to-b from-[#F0F9FF] via-[#F4FAFD] to-[#ECFDF5]/60 text-[#0F172A] flex flex-col">
       {/* Toast Notification */}
       {toast.show && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md transition-all duration-300">
           <div
-            className={`p-4 rounded-2xl shadow-2xl border flex items-center justify-between gap-3 text-white backdrop-blur-md ${
+            className={`p-4 rounded-2xl shadow-xl border flex items-center justify-between gap-3 text-white ${
               toast.type === 'success'
-                ? 'bg-emerald-600/95 border-emerald-400/40'
-                : 'bg-rose-600/95 border-rose-400/40'
+                ? 'bg-[#059669] border-emerald-300/60 shadow-emerald-900/15'
+                : 'bg-rose-600 border-rose-300/60 shadow-rose-900/15'
             }`}
           >
             <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
@@ -486,14 +486,14 @@ export default function AdminAcaraPage() {
         </div>
       )}
 
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div className="flex-1 w-full max-w-none px-4 sm:px-6 lg:px-8 py-6 space-y-5">
         {/* Header Section */}
-        <section className="bg-[#0f172a] p-5 sm:p-6 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="bg-white p-5 sm:p-6 rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
               Manajemen Acara
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-[#475569] mt-1">
               Atur agenda kegiatan, jadwal presensi generus, kepanitiaan, dan desain QR.
             </p>
           </div>
@@ -501,7 +501,7 @@ export default function AdminAcaraPage() {
           <button
             type="button"
             onClick={openAddModal}
-            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/40 cursor-pointer shrink-0"
+            className="px-4 py-2.5 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-900/10 cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
             Buat Acara Baru
@@ -510,41 +510,41 @@ export default function AdminAcaraPage() {
 
         {/* Ringkasan Jadwal */}
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
+          <div className="bg-white p-5 rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">
                 Total Acara Terdaftar
               </p>
-              <p className="text-2xl font-bold text-white mt-1">{acaraList.length}</p>
+              <p className="text-2xl font-bold text-[#0F172A] mt-1">{acaraList.length}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center">
               <Calendar className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="bg-[#0f172a] p-5 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between">
+          <div className="bg-white p-5 rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">
                 Acara Aktif / Akan Datang
               </p>
-              <p className="text-2xl font-bold text-emerald-400 mt-1">{upcomingCount}</p>
+              <p className="text-2xl font-bold text-[#059669] mt-1">{upcomingCount}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-[#ECFDF5] border border-emerald-200 text-[#059669] flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </div>
           </div>
         </section>
 
         {/* Filter & Search Bar */}
-        <section className="bg-[#0f172a] p-4 rounded-2xl border border-slate-800/80 shadow-xl shadow-black/20 flex items-center justify-between gap-4">
+        <section className="bg-white p-4 rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 flex items-center justify-between gap-4">
           <div className="relative w-full sm:w-96">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#64748B]" />
             <input
               type="text"
               placeholder="Cari acara, lokasi, atau koordinator..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-[#090d16] border border-slate-700/80 rounded-xl text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition"
+              className="w-full pl-10 pr-4 py-2.5 bg-[#F0F9FF]/70 border border-[#BAE6FD] rounded-xl text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
             />
           </div>
 
@@ -553,22 +553,22 @@ export default function AdminAcaraPage() {
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="px-3 py-2 bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                className="px-3 py-2 bg-[#F0F9FF] hover:bg-sky-100/70 text-[#1E293B] border border-[#BAE6FD] rounded-xl text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset
+                <RotateCcw className="w-3.5 h-3.5 text-[#0284C7]" /> Reset
               </button>
             )}
-            <span className="text-xs font-semibold text-slate-400 hidden sm:inline">
+            <span className="text-xs font-semibold text-[#475569] hidden sm:inline">
               Menampilkan {filteredAcara.length} acara
             </span>
           </div>
         </section>
 
         {/* Tabel Data Acara */}
-        <section className="bg-[#0f172a] rounded-2xl border border-slate-800/80 shadow-xl shadow-black/25 overflow-hidden">
+        <section className="bg-white rounded-2xl border border-[#BAE6FD] shadow-sm shadow-sky-900/5 overflow-hidden">
           <div className="max-h-[600px] overflow-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="sticky top-0 z-10 bg-[#090d16] border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-[#F0F9FF] border-b border-[#BAE6FD] text-[11px] font-bold text-[#1E293B] uppercase tracking-wider">
                 <tr>
                   <th className="py-3.5 px-4 w-12 text-center">No</th>
                   <th className="py-3.5 px-4">Nama Acara</th>
@@ -578,16 +578,16 @@ export default function AdminAcaraPage() {
                   <th className="py-3.5 px-4 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70 text-xs sm:text-sm">
+              <tbody className="divide-y divide-sky-100 text-xs sm:text-sm">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-slate-400 font-medium">
+                    <td colSpan={6} className="py-10 text-center text-[#475569] font-medium">
                       Memuat jadwal acara...
                     </td>
                   </tr>
                 ) : filteredAcara.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-slate-400 font-medium">
+                    <td colSpan={6} className="py-10 text-center text-[#475569] font-medium">
                       Tidak ada acara yang ditemukan.
                     </td>
                   </tr>
@@ -595,44 +595,44 @@ export default function AdminAcaraPage() {
                   filteredAcara.map((item, idx) => {
                     const isPast = item.tanggal < today
                     return (
-                      <tr key={item.id} className="hover:bg-slate-800/40 transition">
-                        <td className="py-3.5 px-4 text-center text-slate-500 font-semibold">
+                      <tr key={item.id} className="hover:bg-[#F0F9FF]/60 transition">
+                        <td className="py-3.5 px-4 text-center text-[#64748B] font-semibold">
                           {idx + 1}
                         </td>
                         <td className="py-3.5 px-4">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-semibold text-white">{item.nama_acara}</span>
+                            <span className="font-semibold text-[#0F172A]">{item.nama_acara}</span>
                             {isPast && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-[#475569] border border-slate-200">
                                 Sudah Lewat
                               </span>
                             )}
                           </div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-                            <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#ECFDF5] text-[#047857] border border-emerald-200">
+                            <Calendar className="w-3.5 h-3.5 text-[#059669]" />
                             {item.tanggal}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-300 font-medium">
+                        <td className="py-3.5 px-4 text-[#1E293B] font-medium">
                           <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                            <MapPin className="w-3.5 h-3.5 text-[#0284C7]" />
                             {item.lokasi}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-300 font-medium">
+                        <td className="py-3.5 px-4 text-[#1E293B] font-medium">
                           <span className="inline-flex items-center gap-1.5">
-                            <UserCheck className="w-3.5 h-3.5 text-emerald-400/80" />
+                            <UserCheck className="w-3.5 h-3.5 text-[#059669]" />
                             {item.koor}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                          <div className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#090d16] border border-slate-800 p-1">
+                          <div className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] p-1">
                             <button
                               type="button"
                               onClick={() => openEditModal(item)}
-                              className="px-2 py-1 text-emerald-400 hover:bg-emerald-500/15 rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer"
+                              className="px-2 py-1 text-[#047857] hover:bg-[#ECFDF5] rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer"
                               title="Edit"
                             >
                               <Edit className="w-3.5 h-3.5" />
@@ -641,7 +641,7 @@ export default function AdminAcaraPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteAcara(item.id, item.nama_acara)}
-                              className="px-2 py-1 text-rose-400 hover:bg-rose-500/15 rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer"
+                              className="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer"
                               title="Hapus"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -657,20 +657,20 @@ export default function AdminAcaraPage() {
             </table>
           </div>
         </section>
-      </main>
+      </div>
 
       {/* Modal CRUD (Tambah / Edit Acara) */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="my-2 max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-800 bg-[#0f172a] p-5 text-slate-100 shadow-2xl sm:my-0 sm:max-h-[calc(100dvh-2rem)] sm:p-6">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-              <h3 className="text-base font-bold text-white">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/40 p-3 backdrop-blur-xs sm:items-center sm:p-4">
+          <div className="my-2 max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#BAE6FD] bg-white p-5 text-[#0F172A] shadow-2xl sm:my-0 sm:max-h-[calc(100dvh-2rem)] sm:p-6">
+            <div className="flex items-center justify-between border-b border-sky-100 pb-3 mb-4">
+              <h3 className="text-base font-bold text-[#0F172A]">
                 {editingAcara ? 'Edit Acara' : 'Buat Acara Baru'}
               </h3>
               <button
                 type="button"
                 onClick={closeModal}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="p-1 text-[#475569] hover:text-[#0F172A] rounded-lg hover:bg-[#F0F9FF] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -678,20 +678,20 @@ export default function AdminAcaraPage() {
 
             <form onSubmit={handleSaveAcara} className="space-y-4 text-xs sm:text-sm">
               <div>
-                <label className="block font-semibold text-slate-300 mb-1.5">Nama Acara</label>
+                <label className="block font-semibold text-[#1E293B] mb-1.5">Nama Acara</label>
                 <input
                   type="text"
                   required
                   value={formData.nama_acara}
                   onChange={(e) => setFormData({ ...formData, nama_acara: e.target.value })}
                   placeholder="Contoh: Pengajian Sambung Kelompok"
-                  className="w-full px-3.5 py-2.5 bg-[#090d16] border border-slate-700/80 text-slate-100 placeholder:text-slate-500 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                  className="w-full px-3.5 py-2.5 bg-[#F0F9FF]/70 border border-[#BAE6FD] text-[#0F172A] placeholder:text-[#64748B] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-300 mb-1.5">
+                  <label className="block font-semibold text-[#1E293B] mb-1.5">
                     Tanggal Kegiatan
                   </label>
                   <input
@@ -699,32 +699,32 @@ export default function AdminAcaraPage() {
                     required
                     value={formData.tanggal}
                     onChange={(e) => setFormData({ ...formData, tanggal: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-[#090d16] border border-slate-700/80 text-slate-100 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                    className="w-full px-3.5 py-2.5 bg-[#F0F9FF]/70 border border-[#BAE6FD] text-[#0F172A] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-300 mb-1.5">Lokasi</label>
+                  <label className="block font-semibold text-[#1E293B] mb-1.5">Lokasi</label>
                   <input
                     type="text"
                     required
                     value={formData.lokasi}
                     onChange={(e) => setFormData({ ...formData, lokasi: e.target.value })}
                     placeholder="Contoh: Masjid Utama"
-                    className="w-full px-3.5 py-2.5 bg-[#090d16] border border-slate-700/80 text-slate-100 placeholder:text-slate-500 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                    className="w-full px-3.5 py-2.5 bg-[#F0F9FF]/70 border border-[#BAE6FD] text-[#0F172A] placeholder:text-[#64748B] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-300 mb-1.5">
+                <label className="block font-semibold text-[#1E293B] mb-1.5">
                   Koordinator (Koor)
                 </label>
                 <select
                   required
                   value={formData.koor}
                   onChange={(e) => setFormData({ ...formData, koor: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-[#090d16] border border-slate-700/80 text-slate-100 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                  className="w-full px-3.5 py-2.5 bg-[#F0F9FF]/70 border border-[#BAE6FD] text-[#0F172A] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20 transition"
                 >
                   <option value="">Pilih koordinator dari data generus</option>
                   {formData.koor &&
@@ -742,10 +742,10 @@ export default function AdminAcaraPage() {
               </div>
 
               {editingAcara ? (
-                <div className="border-t border-slate-800 pt-4 space-y-4">
+                <div className="border-t border-sky-100 pt-4 space-y-4">
                   <div>
-                    <h4 className="font-bold text-white flex items-center gap-2">
-                      <Users className="w-4 h-4 text-emerald-400" /> Panitia Acara
+                    <h4 className="font-bold text-[#0F172A] flex items-center gap-2">
+                      <Users className="w-4 h-4 text-[#059669]" /> Panitia Acara
                     </h4>
                     <div className="mt-2.5 flex flex-col sm:flex-row gap-2">
                       <select
@@ -755,7 +755,7 @@ export default function AdminAcaraPage() {
                           setSelectedGenerusId('')
                           setNamaManual('')
                         }}
-                        className="w-full sm:w-32 px-3 py-2 bg-[#090d16] border border-slate-700/80 text-slate-100 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                        className="w-full sm:w-32 px-3 py-2 bg-[#F0F9FF]/70 border border-[#BAE6FD] text-[#0F172A] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20"
                       >
                         <option value="generus">Generus</option>
                         <option value="manual">Manual</option>
@@ -765,7 +765,7 @@ export default function AdminAcaraPage() {
                         <select
                           value={selectedGenerusId}
                           onChange={(e) => setSelectedGenerusId(e.target.value)}
-                          className="min-w-0 flex-1 px-3 py-2 bg-[#090d16] border border-slate-700/80 text-slate-100 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                          className="min-w-0 flex-1 px-3 py-2 bg-[#F0F9FF]/70 border border-[#BAE6FD] text-[#0F172A] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20"
                         >
                           <option value="">Pilih generus</option>
                           {generusList
@@ -784,7 +784,7 @@ export default function AdminAcaraPage() {
                           value={namaManual}
                           onChange={(e) => setNamaManual(e.target.value)}
                           placeholder="Nama panitia non-generus"
-                          className="min-w-0 flex-1 px-3 py-2 bg-[#090d16] border border-slate-700/80 text-slate-100 placeholder:text-slate-500 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                          className="min-w-0 flex-1 px-3 py-2 bg-[#F0F9FF]/70 border border-[#BAE6FD] text-[#0F172A] placeholder:text-[#64748B] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20"
                         />
                       )}
 
@@ -796,7 +796,7 @@ export default function AdminAcaraPage() {
                             setJabatanPilihan(value)
                             setJabatan(value === 'Custom' ? '' : value)
                           }}
-                          className="w-full px-3 py-2 bg-[#090d16] border border-slate-700/80 text-slate-100 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                          className="w-full px-3 py-2 bg-[#F0F9FF]/70 border border-[#BAE6FD] text-[#0F172A] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20"
                         >
                           <option value="">Pilih jabatan</option>
                           {STANDARD_JABATAN.map((role) => (
@@ -811,7 +811,7 @@ export default function AdminAcaraPage() {
                             value={jabatan}
                             onChange={(e) => setJabatan(e.target.value)}
                             placeholder="Masukkan jabatan custom"
-                            className="w-full px-3 py-2 bg-[#090d16] border border-slate-700/80 text-slate-100 placeholder:text-slate-500 rounded-xl outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                            className="w-full px-3 py-2 bg-[#F0F9FF]/70 border border-[#BAE6FD] text-[#0F172A] placeholder:text-[#64748B] rounded-xl outline-none focus:bg-white focus:border-[#059669] focus:ring-2 focus:ring-emerald-500/20"
                           />
                         )}
                       </div>
@@ -819,24 +819,24 @@ export default function AdminAcaraPage() {
                       <button
                         type="button"
                         onClick={addPanitia}
-                        className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-500 transition cursor-pointer shrink-0"
+                        className="px-3.5 py-2 bg-[#059669] text-white rounded-xl font-semibold hover:bg-[#047857] transition cursor-pointer shrink-0"
                       >
                         Tambah
                       </button>
                     </div>
 
                     {isLoadingSettings ? (
-                      <p className="text-xs text-slate-400 mt-2">Memuat pengaturan...</p>
+                      <p className="text-xs text-[#475569] mt-2">Memuat pengaturan...</p>
                     ) : panitiaList.length > 0 ? (
                       <div className="mt-2.5 space-y-1.5">
                         {panitiaList.map((panitia) => (
                           <div
                             key={panitia.id}
-                            className="flex items-center justify-between gap-2 rounded-xl bg-[#090d16] border border-slate-800 px-3 py-2"
+                            className="flex items-center justify-between gap-2 rounded-xl bg-[#F0F9FF]/70 border border-[#BAE6FD] px-3 py-2"
                           >
-                            <span className="truncate text-xs font-medium text-slate-200">
+                            <span className="truncate text-xs font-medium text-[#0F172A]">
                               {panitia.generus?.nama || panitia.nama_manual || 'Panitia'} -{' '}
-                              <span className="text-emerald-400 font-semibold">
+                              <span className="text-[#047857] font-semibold">
                                 {panitia.jabatan}
                               </span>
                             </span>
@@ -844,7 +844,7 @@ export default function AdminAcaraPage() {
                               type="button"
                               onClick={() => removePanitia(panitia.id)}
                               title="Hapus panitia"
-                              className="shrink-0 p-1 text-rose-400 hover:bg-rose-500/15 rounded-lg transition cursor-pointer"
+                              className="shrink-0 p-1 text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -852,29 +852,29 @@ export default function AdminAcaraPage() {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-500 mt-2">
+                      <p className="text-xs text-[#64748B] mt-2">
                         Belum ada panitia yang dipilih.
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <h4 className="font-bold text-white flex items-center gap-2">
-                      <ImageIcon className="w-4 h-4 text-emerald-400" /> Desain QR per kategori
+                    <h4 className="font-bold text-[#0F172A] flex items-center gap-2">
+                      <ImageIcon className="w-4 h-4 text-[#059669]" /> Desain QR per kategori
                     </h4>
                     <div className="grid grid-cols-1 gap-2.5 mt-2.5 sm:grid-cols-2">
                       {(['participant', 'panitia'] as DesignRole[]).map((role) => (
                         <div key={role} className="space-y-2">
-                          <div className="relative flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-[#090d16] p-3 text-center">
+                          <div className="relative flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#BAE6FD] bg-[#F0F9FF]/60 p-3 text-center">
                             {designs[role] ? (
                               <div
-                                className="absolute inset-0 rounded-xl bg-cover bg-center opacity-20"
+                                className="absolute inset-0 rounded-xl bg-cover bg-center opacity-25"
                                 style={{ backgroundImage: `url(${designs[role]})` }}
                               />
                             ) : null}
                             <label className="relative z-10 flex cursor-pointer flex-col items-center justify-center gap-1.5">
-                              <Upload className="w-4 h-4 text-emerald-400" />
-                              <span className="text-xs font-semibold text-slate-200">
+                              <Upload className="w-4 h-4 text-[#059669]" />
+                              <span className="text-xs font-semibold text-[#0F172A]">
                                 {uploadingRole === role
                                   ? 'Mengupload...'
                                   : designs[role]
@@ -898,7 +898,7 @@ export default function AdminAcaraPage() {
                             <button
                               type="button"
                               onClick={() => void resetDesign(role)}
-                              className="w-full rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition cursor-pointer"
+                              className="w-full rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer"
                             >
                               Reset desain
                             </button>
@@ -908,13 +908,13 @@ export default function AdminAcaraPage() {
                     </div>
                   </div>
 
-                  {settingsError && <p className="text-xs text-rose-400">{settingsError}</p>}
+                  {settingsError && <p className="text-xs text-rose-600">{settingsError}</p>}
                   {settingsSuccess && (
-                    <p className="text-xs font-semibold text-emerald-400">{settingsSuccess}</p>
+                    <p className="text-xs font-semibold text-[#047857]">{settingsSuccess}</p>
                   )}
                 </div>
               ) : (
-                <p className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 text-xs text-emerald-300">
+                <p className="rounded-xl bg-[#ECFDF5] border border-emerald-200 px-3.5 py-2.5 text-xs text-[#047857] font-medium">
                   Simpan acara terlebih dahulu untuk mengatur panitia dan desain QR.
                 </p>
               )}
@@ -923,14 +923,14 @@ export default function AdminAcaraPage() {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-semibold transition cursor-pointer"
+                  className="px-4 py-2 bg-[#F0F9FF] hover:bg-sky-100/70 text-[#1E293B] border border-[#BAE6FD] rounded-xl font-semibold transition cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl font-semibold transition flex items-center gap-1 cursor-pointer"
+                  className="px-4 py-2 bg-[#059669] hover:bg-[#047857] disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-xl font-semibold transition flex items-center gap-1 cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   {isSubmitting ? 'Menyimpan...' : 'Simpan'}
@@ -940,10 +940,6 @@ export default function AdminAcaraPage() {
           </div>
         </div>
       )}
-
-      <footer className="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
-        Panel Admin • Generus Tamantirto 2026
-      </footer>
     </div>
   )
 }
