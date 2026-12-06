@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Html5Qrcode } from 'html5-qrcode'
 import {
@@ -21,8 +21,6 @@ import {
   Clock,
   Users,
 } from 'lucide-react'
-
-const supabase = createClient()
 
 const LAINNYA_VALUE = '__LAINNYA__'
 
@@ -57,6 +55,8 @@ interface PresensiItem {
 }
 
 export default function AdminScanPage() {
+  const supabase = useMemo(() => createClient(), [])
+
   const [acaraList, setAcaraList] = useState<Acara[]>([])
   const [selectedAcara, setSelectedAcara] = useState<string>('')
   const [generusList, setGenerusList] = useState<Generus[]>([])
@@ -98,28 +98,63 @@ export default function AdminScanPage() {
 
   const isLainnyaSelected = selectedGenerusId === LAINNYA_VALUE
 
-  useEffect(() => {
-    const loadData = async () => {
-      await Promise.all([fetchAcara(), fetchGenerus()])
-    }
-
-    loadData()
-  }, [])
-
-  useEffect(() => {
-    if (selectedAcara) {
-      fetchPresensiAcara(selectedAcara)
-    } else {
-      setPresensiAcara([])
-    }
-  }, [selectedAcara])
-
-  const showToast = (text: string, type: 'success' | 'error') => {
+  const showToast = useCallback((text: string, type: 'success' | 'error') => {
     setToast({ show: true, text, type })
     setTimeout(() => {
       setToast({ show: false, text: '', type: 'success' })
     }, 3200)
-  }
+  }, [])
+
+  const fetchAcara = useCallback(async () => {
+    const { data } = await supabase.from('acara').select('*').order('tanggal', { ascending: true })
+    if (data && data.length > 0) {
+      setAcaraList(data)
+
+      const today = new Date().toISOString().split('T')[0]
+      const validAcara = data.find((a) => a.tanggal >= today)
+      if (validAcara) {
+        setSelectedAcara(validAcara.id)
+      } else {
+        setSelectedAcara(data[0].id)
+      }
+    }
+  }, [supabase])
+
+  const fetchGenerus = useCallback(async () => {
+    const { data } = await supabase
+      .from('generus')
+      .select('*')
+      .order('kelompok', { ascending: true })
+      .order('nama', { ascending: true })
+    if (data) setGenerusList(data)
+  }, [supabase])
+
+  const fetchPresensiAcara = useCallback(
+    async (acaraId: string) => {
+      const { data } = await supabase
+        .from('presensi')
+        .select('id, generus_id, acara_id, status, metode, created_at, generus(nama, kelompok)')
+        .eq('acara_id', acaraId)
+        .order('created_at', { ascending: false })
+
+      if (data) {
+        setPresensiAcara(data as unknown as PresensiItem[])
+      }
+    },
+    [supabase]
+  )
+
+  useEffect(() => {
+    void Promise.all([fetchAcara(), fetchGenerus()])
+  }, [fetchAcara, fetchGenerus])
+
+  useEffect(() => {
+    if (selectedAcara) {
+      void fetchPresensiAcara(selectedAcara)
+    } else {
+      setPresensiAcara([])
+    }
+  }, [selectedAcara, fetchPresensiAcara])
 
   // Scanner Kamera
   useEffect(() => {
@@ -172,48 +207,12 @@ export default function AdminScanPage() {
           // Scanner mungkin belum selesai diinisialisasi saat komponen dilepas.
         }
       }
-      stopScanner()
+      void stopScanner()
       scannerRef.current = null
       startScannerRef.current = null
       setIsCameraActive(false)
     }
   }, [selectedAcara])
-
-  async function fetchAcara() {
-    const { data } = await supabase.from('acara').select('*').order('tanggal', { ascending: true })
-    if (data && data.length > 0) {
-      setAcaraList(data)
-
-      const today = new Date().toISOString().split('T')[0]
-      const validAcara = data.find((a) => a.tanggal >= today)
-      if (validAcara) {
-        setSelectedAcara(validAcara.id)
-      } else {
-        setSelectedAcara(data[0].id)
-      }
-    }
-  }
-
-  async function fetchGenerus() {
-    const { data } = await supabase
-      .from('generus')
-      .select('*')
-      .order('kelompok', { ascending: true })
-      .order('nama', { ascending: true })
-    if (data) setGenerusList(data)
-  }
-
-  async function fetchPresensiAcara(acaraId: string) {
-    const { data } = await supabase
-      .from('presensi')
-      .select('id, generus_id, acara_id, status, metode, created_at, generus(nama, kelompok)')
-      .eq('acara_id', acaraId)
-      .order('created_at', { ascending: false })
-
-    if (data) {
-      setPresensiAcara(data as unknown as PresensiItem[])
-    }
-  }
 
   const kelompokOptions = useMemo(
     () => Array.from(new Set(generusList.map((g) => g.kelompok))).filter(Boolean),
@@ -285,93 +284,129 @@ export default function AdminScanPage() {
     return Array.from(candidates).filter(Boolean)
   }
 
-  async function handleProcessPresensiByQR(rawCode: string) {
-    if (isProcessing.current) return
-    isProcessing.current = true
-
-    if (!selectedAcara) {
-      showToast('Pilih acara terlebih dahulu!', 'error')
-      setTimeout(() => {
-        isProcessing.current = false
-      }, 2000)
-      return
-    }
-
-    const candidates = getQrCandidates(rawCode)
-    let gen: { id: string; nama: string } | null = null
-    let lookupError: { message: string } | null = null
-
-    for (const candidate of candidates) {
-      const qrResult = await supabase
-        .from('generus')
-        .select('id, nama')
-        .eq('qr_code_id', candidate)
+  const submitPresensi = useCallback(
+    async (generusId: string, nama: string, metode: 'QR Scan' | 'Manual Admin') => {
+      const { data: existing } = await supabase
+        .from('presensi')
+        .select('id')
+        .eq('acara_id', selectedAcara)
+        .eq('generus_id', generusId)
         .maybeSingle()
 
-      if (qrResult.error) lookupError = qrResult.error
-      if (qrResult.data) {
-        gen = qrResult.data
-        break
+      if (existing) {
+        showToast(`${nama} sudah tercatat hadir sebelumnya!`, 'error')
+        resetForm()
+        return
       }
 
-      if (
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-          candidate
-        )
-      ) {
-        const idResult = await supabase
+      const { error } = await supabase.from('presensi').insert({
+        generus_id: generusId,
+        acara_id: selectedAcara,
+        status: 'Hadir',
+        metode: metode,
+      })
+
+      if (error) {
+        showToast(`Gagal mencatat presensi: ${error.message}`, 'error')
+      } else {
+        showToast(`Berhasil! ${nama} tercatat Hadir (${metode}).`, 'success')
+        resetForm()
+        await fetchPresensiAcara(selectedAcara)
+      }
+    },
+    [supabase, selectedAcara, showToast, fetchPresensiAcara]
+  )
+
+  const handleProcessPresensiByQR = useCallback(
+    async (rawCode: string) => {
+      if (isProcessing.current) return
+      isProcessing.current = true
+
+      if (!selectedAcara) {
+        showToast('Pilih acara terlebih dahulu!', 'error')
+        setTimeout(() => {
+          isProcessing.current = false
+        }, 2000)
+        return
+      }
+
+      const candidates = getQrCandidates(rawCode)
+      let gen: { id: string; nama: string } | null = null
+      let lookupError: { message: string } | null = null
+
+      for (const candidate of candidates) {
+        const qrResult = await supabase
           .from('generus')
           .select('id, nama')
-          .eq('id', candidate)
+          .eq('qr_code_id', candidate)
           .maybeSingle()
 
-        if (idResult.error) lookupError = idResult.error
-        if (idResult.data) {
-          gen = idResult.data
+        if (qrResult.error) lookupError = qrResult.error
+        if (qrResult.data) {
+          gen = qrResult.data
           break
         }
-      }
-    }
 
-    if (!gen) {
-      const manualPanitiaCandidates = candidates.filter((candidate) =>
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-          candidate
-        )
-      )
-
-      for (const candidate of manualPanitiaCandidates) {
-        const manualPanitiaResult = await supabase
-          .from('acara_panitia')
-          .select('nama_manual')
-          .eq('id', candidate)
-          .eq('acara_id', selectedAcara)
-          .is('generus_id', null)
-          .maybeSingle()
-
-        if (manualPanitiaResult.data?.nama_manual) {
-          showToast(
-            'Panitia Non Generus tidak perlu scan. Data ini tidak masuk rekap.',
-            'error'
+        if (
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+            candidate
           )
-          setTimeout(() => {
-            isProcessing.current = false
-          }, 2500)
-          return
+        ) {
+          const idResult = await supabase
+            .from('generus')
+            .select('id, nama')
+            .eq('id', candidate)
+            .maybeSingle()
+
+          if (idResult.error) lookupError = idResult.error
+          if (idResult.data) {
+            gen = idResult.data
+            break
+          }
         }
       }
-    }
 
-    if (lookupError || !gen) {
-      showToast(`Kode QR (${candidates[0] || rawCode.trim()}) tidak ditemukan!`, 'error')
-    } else {
-      await submitPresensi(gen.id, gen.nama, 'QR Scan')
-    }
+      if (!gen) {
+        const manualPanitiaCandidates = candidates.filter((candidate) =>
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+            candidate
+          )
+        )
 
-    setTimeout(() => {
-      isProcessing.current = false
-    }, 2500)
-  }
+        for (const candidate of manualPanitiaCandidates) {
+          const manualPanitiaResult = await supabase
+            .from('acara_panitia')
+            .select('nama_manual')
+            .eq('id', candidate)
+            .eq('acara_id', selectedAcara)
+            .is('generus_id', null)
+            .maybeSingle()
+
+          if (manualPanitiaResult.data?.nama_manual) {
+            showToast(
+              'Panitia Non Generus tidak perlu scan. Data ini tidak masuk rekap.',
+              'error'
+            )
+            setTimeout(() => {
+              isProcessing.current = false
+            }, 2500)
+            return
+          }
+        }
+      }
+
+      if (lookupError || !gen) {
+        showToast(`Kode QR (${candidates[0] || rawCode.trim()}) tidak ditemukan!`, 'error')
+      } else {
+        await submitPresensi(gen.id, gen.nama, 'QR Scan')
+      }
+
+      setTimeout(() => {
+        isProcessing.current = false
+      }, 2500)
+    },
+    [supabase, selectedAcara, showToast, submitPresensi]
+  )
 
   processPresensiRef.current = handleProcessPresensiByQR
 
@@ -439,40 +474,6 @@ export default function AdminScanPage() {
       setIsCameraActive(false)
     } finally {
       setRequestingCamera(false)
-    }
-  }
-
-  async function submitPresensi(
-    generusId: string,
-    nama: string,
-    metode: 'QR Scan' | 'Manual Admin'
-  ) {
-    const { data: existing } = await supabase
-      .from('presensi')
-      .select('id')
-      .eq('acara_id', selectedAcara)
-      .eq('generus_id', generusId)
-      .maybeSingle()
-
-    if (existing) {
-      showToast(`${nama} sudah tercatat hadir sebelumnya!`, 'error')
-      resetForm()
-      return
-    }
-
-    const { error } = await supabase.from('presensi').insert({
-      generus_id: generusId,
-      acara_id: selectedAcara,
-      status: 'Hadir',
-      metode: metode,
-    })
-
-    if (error) {
-      showToast(`Gagal mencatat presensi: ${error.message}`, 'error')
-    } else {
-      showToast(`Berhasil! ${nama} tercatat Hadir (${metode}).`, 'success')
-      resetForm()
-      await fetchPresensiAcara(selectedAcara)
     }
   }
 
@@ -547,7 +548,7 @@ export default function AdminScanPage() {
     !submittingManual
 
   return (
-    <div className="min-h-screen w-full max-w-none bg-gradient-to-b from-[#F0F9FF] via-[#F4FAFD] to-[#ECFDF5]/60 text-[#0F172A] flex flex-col justify-between">
+    <div className="min-h-full w-full max-w-none bg-gradient-to-b from-[#F0F9FF] via-[#F4FAFD] to-[#ECFDF5]/60 text-[#0F172A] flex flex-col justify-between">
       <div className="flex-1 w-full max-w-none px-4 sm:px-6 lg:px-8 py-5 space-y-5 relative flex flex-col">
         {/* Toast Popup Notification Floating */}
         {toast.show && (
@@ -784,7 +785,11 @@ export default function AdminScanPage() {
                 </div>
               </div>
 
-              <form id="manual-presensi-form" onSubmit={handleManualSubmit} className="space-y-3.5 text-xs sm:text-sm">
+              <form
+                id="manual-presensi-form"
+                onSubmit={handleManualSubmit}
+                className="space-y-3.5 text-xs sm:text-sm"
+              >
                 {/* Filter Kelompok */}
                 <div>
                   <label className="flex items-center gap-1.5 text-sm font-medium mb-1.5 text-[#1E293B]">
@@ -858,7 +863,7 @@ export default function AdminScanPage() {
                   <div className="rounded-xl bg-[#ECFDF5]/70 border border-emerald-300 p-4 space-y-3">
                     <div className="flex items-center gap-2 text-xs font-semibold text-[#047857]">
                       <UserPlus className="w-4 h-4 shrink-0" />
-                      <span>Data Generus Baru (Otomatis Tersimpan & Tercatat Hadir)</span>
+                      <span>Data Generus Baru (Otomatis Tersimpan &amp; Tercatat Hadir)</span>
                     </div>
 
                     <div>
@@ -1013,5 +1018,6 @@ export default function AdminScanPage() {
           </section>
         )}
       </div>
+    </div>
   )
 }
