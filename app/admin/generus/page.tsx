@@ -1127,4 +1127,13 @@ export default function AdminGenerusPage() {
                   disabled={uploading || !importFile}
                   className="px-4 py-2 bg-[#059669] hover:bg-[#047857] disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-xl font-semibold transition flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Upload className="w-
+                  <Upload className="w-4 h-4" /> {uploading ? 'Mengunggah...' : 'Unggah Data'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
