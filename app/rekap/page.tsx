@@ -324,17 +324,17 @@ export default function RekapPage() {
         <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition"
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-emerald-300 transition"
           >
             <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
           </Link>
 
           {/* Toggle View Mode */}
-          <div className="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+          <div className="flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/90 shadow-sm">
             <button
               onClick={() => setViewMode('acara')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                viewMode === 'acara' ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:text-white'
+                viewMode === 'acara' ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:text-white'
               }`}
             >
               <CalendarDays className="w-4 h-4" /> Rekap Per Acara
@@ -342,7 +342,7 @@ export default function RekapPage() {
             <button
               onClick={() => setViewMode('tahunan')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                viewMode === 'tahunan' ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:text-white'
+                viewMode === 'tahunan' ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:text-white'
               }`}
             >
               <TableProperties className="w-4 h-4" /> Rekap Matriks Tahunan (H/I/A)
@@ -351,23 +351,26 @@ export default function RekapPage() {
         </div>
 
         {/* Header & Filter Controls */}
-        <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 space-y-4 no-print">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200/90 space-y-4 no-print">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
-              <h1 className="text-xl font-bold text-gray-800">
-                {viewMode === 'acara' ? 'Rekap Presensi Viewer (Per Acara)' : 'Rekap Kehadiran Tahunan (Semua Acara)'}
+              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold mb-1.5 border border-emerald-200/70">
+                Mode Rekap
+              </div>
+              <h1 className="text-xl font-bold text-slate-900">
+                {viewMode === 'acara' ? 'Rekap Presensi Per Acara' : 'Rekap Kehadiran Tahunan (Semua Acara)'}
               </h1>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-slate-500">
                 {viewMode === 'acara'
                   ? 'Laporan ringkasan dan persentase kehadiran generus per acara.'
                   : 'Matriks kehadiran seluruh generus (H = Hadir, I = Izin/Sakit, A = Alpa).'}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 onClick={handleExportExcel}
-                className="px-3.5 py-2 bg-emerald-600 text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-emerald-700 transition flex items-center gap-2 cursor-pointer"
+                className="px-3.5 py-2 bg-emerald-600 text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-emerald-700 transition flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <Download className="w-4 h-4" /> Export Excel
               </button>
@@ -380,14 +383,14 @@ export default function RekapPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
             {viewMode === 'acara' && (
-              <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1">Pilih Acara</label>
+              <div className="sm:col-span-2 lg:col-span-4">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Pilih Acara</label>
                 <select
                   value={selectedAcara}
                   onChange={(e) => setSelectedAcara(e.target.value)}
-                  className="w-full p-2.5 border rounded-lg bg-gray-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500 font-medium text-stone-800 cursor-pointer"
+                  className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-medium text-stone-800 cursor-pointer"
                 >
                   <option value="">-- Pilih Acara --</option>
                   {acaraList.map((acara) => (
@@ -400,11 +403,11 @@ export default function RekapPage() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1">Filter Kelompok</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Filter Kelompok</label>
               <select
                 value={selectedKelompok}
                 onChange={(e) => setSelectedKelompok(e.target.value)}
-                className="w-full p-2.5 border rounded-lg bg-gray-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500 text-stone-800 cursor-pointer"
+                className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-stone-800 cursor-pointer"
               >
                 <option value="Semua">Semua Kelompok</option>
                 <option value="GONJEN 1">GONJEN 1</option>
@@ -415,11 +418,11 @@ export default function RekapPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1">Filter Jenis Kelamin</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Filter Jenis Kelamin</label>
               <select
                 value={selectedJK}
                 onChange={(e) => setSelectedJK(e.target.value)}
-                className="w-full p-2.5 border rounded-lg bg-gray-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500 text-stone-800 cursor-pointer"
+                className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-stone-800 cursor-pointer"
               >
                 <option value="Semua">Semua Jenis Kelamin</option>
                 <option value="Laki-laki">Laki-laki</option>
@@ -429,11 +432,11 @@ export default function RekapPage() {
 
             {viewMode === 'acara' && (
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1">Filter Status Kehadiran</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Filter Status Kehadiran</label>
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="w-full p-2.5 border rounded-lg bg-gray-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500 text-stone-800 cursor-pointer font-medium"
+                  className="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-stone-800 cursor-pointer font-medium"
                 >
                   <option value="Semua">Semua Status</option>
                   <option value="Hadir">Hadir</option>
@@ -443,16 +446,16 @@ export default function RekapPage() {
               </div>
             )}
 
-            <div className={viewMode === 'acara' ? 'sm:col-span-2 lg:col-span-4' : 'sm:col-span-2'}>
-              <label className="block text-xs font-semibold text-gray-500 mb-1">Cari Nama Generus</label>
+            <div className={viewMode === 'acara' ? 'sm:col-span-2 lg:col-span-1' : 'sm:col-span-2'}>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Cari Generus / Kelas</label>
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
+                <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Cari nama atau kelas..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border rounded-lg text-xs sm:text-sm outline-none focus:ring-2 focus:ring-blue-500 text-stone-800"
+                  className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-stone-800"
                 />
               </div>
             </div>
@@ -493,29 +496,29 @@ export default function RekapPage() {
                 <div className="space-y-4 mb-4">
                   {/* Statistik Utama */}
                   <div className="grid grid-cols-5 gap-3 print:gap-2">
-                    <div className="bg-white p-3 rounded-xl print:rounded-lg shadow-sm border border-gray-200 flex flex-col justify-between">
-                      <p className="text-[11px] text-gray-600 font-semibold leading-tight">Total Generus</p>
-                      <p className="text-lg print:text-base font-bold text-gray-900 mt-1">{totalGenerus}</p>
+                    <div className="bg-white p-3 rounded-xl print:rounded-lg shadow-sm border border-slate-200 flex flex-col justify-between">
+                      <p className="text-[11px] text-slate-600 font-semibold leading-tight">Total Generus</p>
+                      <p className="text-lg print:text-base font-bold text-slate-900 mt-1">{totalGenerus}</p>
                     </div>
 
-                    <div className="bg-white p-3 rounded-xl print:rounded-lg shadow-sm border border-gray-200 flex flex-col justify-between">
-                      <p className="text-[11px] text-gray-600 font-semibold leading-tight">Hadir</p>
-                      <p className="text-lg print:text-base font-bold text-green-600 mt-1">{totalHadir}</p>
+                    <div className="bg-white p-3 rounded-xl print:rounded-lg shadow-sm border border-emerald-200/80 flex flex-col justify-between">
+                      <p className="text-[11px] text-emerald-700 font-semibold leading-tight">Hadir</p>
+                      <p className="text-lg print:text-base font-bold text-emerald-600 mt-1">{totalHadir}</p>
                     </div>
 
-                    <div className="bg-white p-3 rounded-xl print:rounded-lg shadow-sm border border-gray-200 flex flex-col justify-between">
-                      <p className="text-[11px] text-gray-600 font-semibold leading-tight">Izin</p>
+                    <div className="bg-white p-3 rounded-xl print:rounded-lg shadow-sm border border-amber-200/80 flex flex-col justify-between">
+                      <p className="text-[11px] text-amber-700 font-semibold leading-tight">Izin</p>
                       <p className="text-lg print:text-base font-bold text-amber-600 mt-1">{totalIzin}</p>
                     </div>
 
-                    <div className="bg-white p-3 rounded-xl print:rounded-lg shadow-sm border border-gray-200 flex flex-col justify-between">
-                      <p className="text-[11px] text-gray-600 font-semibold leading-tight">Alpa</p>
-                      <p className="text-lg print:text-base font-bold text-gray-500 mt-1">{totalAlpa}</p>
+                    <div className="bg-white p-3 rounded-xl print:rounded-lg shadow-sm border border-rose-200/80 flex flex-col justify-between">
+                      <p className="text-[11px] text-rose-700 font-semibold leading-tight">Alpa</p>
+                      <p className="text-lg print:text-base font-bold text-rose-600 mt-1">{totalAlpa}</p>
                     </div>
 
-                    <div className="bg-white p-3 rounded-xl print:rounded-lg shadow-sm border border-gray-200 flex flex-col justify-between">
-                      <p className="text-[11px] text-gray-600 font-semibold leading-tight">Persentase</p>
-                      <p className="text-lg print:text-base font-bold text-blue-600 mt-1">{persentaseHadir}%</p>
+                    <div className="bg-white p-3 rounded-xl print:rounded-lg shadow-sm border border-sky-200/80 flex flex-col justify-between">
+                      <p className="text-[11px] text-sky-700 font-semibold leading-tight">Persentase</p>
+                      <p className="text-lg print:text-base font-bold text-sky-600 mt-1">{persentaseHadir}%</p>
                     </div>
                   </div>
 
@@ -541,55 +544,55 @@ export default function RekapPage() {
                       <div className="space-y-3 pt-1">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {/* Laki-laki */}
-                          <div className="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm space-y-2">
-                            <div className="flex justify-between items-center border-b pb-1.5">
-                              <span className="text-xs font-bold text-gray-800 uppercase">Laki-laki (L)</span>
-                              <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+                          <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                            <div className="flex justify-between items-center border-b border-slate-100 pb-1.5">
+                              <span className="text-xs font-bold text-slate-800 uppercase">Laki-laki (L)</span>
+                              <span className="text-xs font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">
                                 {persentaseL}% (Total: {totalL})
                               </span>
                             </div>
                             <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                              <div className="bg-gray-50 p-1.5 rounded">
-                                <span className="text-gray-500 block text-[10px]">Hadir</span>
-                                <span className="font-bold text-green-600">{hadirL}</span>
+                              <div className="bg-slate-50 p-1.5 rounded">
+                                <span className="text-slate-500 block text-[10px]">Hadir</span>
+                                <span className="font-bold text-emerald-600">{hadirL}</span>
                               </div>
-                              <div className="bg-gray-50 p-1.5 rounded">
-                                <span className="text-gray-500 block text-[10px]">Izin</span>
+                              <div className="bg-slate-50 p-1.5 rounded">
+                                <span className="text-slate-500 block text-[10px]">Izin</span>
                                 <span className="font-bold text-amber-600">{izinL}</span>
                               </div>
-                              <div className="bg-gray-50 p-1.5 rounded">
-                                <span className="text-gray-500 block text-[10px]">Alpa</span>
-                                <span className="font-bold text-gray-500">{alpaL}</span>
+                              <div className="bg-slate-50 p-1.5 rounded">
+                                <span className="text-slate-500 block text-[10px]">Alpa</span>
+                                <span className="font-bold text-rose-600">{alpaL}</span>
                               </div>
-                              <div className="bg-blue-50/50 p-1.5 rounded border border-blue-100">
-                                <span className="text-blue-600 block text-[10px] font-semibold">Persen</span>
-                                <span className="font-bold text-blue-700">{persentaseL}%</span>
+                              <div className="bg-sky-50/60 p-1.5 rounded border border-sky-100">
+                                <span className="text-sky-600 block text-[10px] font-semibold">Persen</span>
+                                <span className="font-bold text-sky-700">{persentaseL}%</span>
                               </div>
                             </div>
                           </div>
 
                           {/* Perempuan */}
-                          <div className="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm space-y-2">
-                            <div className="flex justify-between items-center border-b pb-1.5">
-                              <span className="text-xs font-bold text-gray-800 uppercase">Perempuan</span>
-                              <span className="text-xs font-semibold text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full">
+                          <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                            <div className="flex justify-between items-center border-b border-slate-100 pb-1.5">
+                              <span className="text-xs font-bold text-slate-800 uppercase">Perempuan</span>
+                              <span className="text-xs font-semibold text-pink-700 bg-pink-50 px-2 py-0.5 rounded-full">
                                 {persentaseP}% (Total: {totalP})
                               </span>
                             </div>
                             <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                              <div className="bg-gray-50 p-1.5 rounded">
-                                <span className="text-gray-500 block text-[10px]">Hadir</span>
-                                <span className="font-bold text-green-600">{hadirP}</span>
+                              <div className="bg-slate-50 p-1.5 rounded">
+                                <span className="text-slate-500 block text-[10px]">Hadir</span>
+                                <span className="font-bold text-emerald-600">{hadirP}</span>
                               </div>
-                              <div className="bg-gray-50 p-1.5 rounded">
-                                <span className="text-gray-500 block text-[10px]">Izin</span>
+                              <div className="bg-slate-50 p-1.5 rounded">
+                                <span className="text-slate-500 block text-[10px]">Izin</span>
                                 <span className="font-bold text-amber-600">{izinP}</span>
                               </div>
-                              <div className="bg-gray-50 p-1.5 rounded">
-                                <span className="text-gray-500 block text-[10px]">Alpa</span>
-                                <span className="font-bold text-gray-500">{alpaP}</span>
+                              <div className="bg-slate-50 p-1.5 rounded">
+                                <span className="text-slate-500 block text-[10px]">Alpa</span>
+                                <span className="font-bold text-rose-600">{alpaP}</span>
                               </div>
-                              <div className="bg-pink-50/50 p-1.5 rounded border border-pink-100">
+                              <div className="bg-pink-50/60 p-1.5 rounded border border-pink-100">
                                 <span className="text-pink-600 block text-[10px] font-semibold">Persen</span>
                                 <span className="font-bold text-pink-700">{persentaseP}%</span>
                               </div>
@@ -599,8 +602,8 @@ export default function RekapPage() {
 
                         {/* Rincian Per Kelompok (Hanya tampil jika Filter Kelompok = 'Semua') */}
                         {selectedKelompok === 'Semua' && (
-                          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-3">
-                            <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wide border-b pb-2">
+                          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide border-b border-slate-100 pb-2">
                               Rincian Per Kelompok
                             </h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -613,18 +616,18 @@ export default function RekapPage() {
                                 const persentaseK = totalK > 0 ? ((hadirK / totalK) * 100).toFixed(1) : '0'
 
                                 return (
-                                  <div key={kelompok} className="bg-gray-50 p-3 rounded-lg border border-gray-200/80 space-y-2">
+                                  <div key={kelompok} className="bg-slate-50 p-3 rounded-lg border border-slate-200/80 space-y-2">
                                     <div className="flex justify-between items-center">
-                                      <span className="text-xs font-bold text-gray-800">{kelompok}</span>
-                                      <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                                      <span className="text-xs font-bold text-slate-800">{kelompok}</span>
+                                      <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.5 rounded">
                                         {persentaseK}%
                                       </span>
                                     </div>
-                                    <div className="text-[11px] text-gray-600 grid grid-cols-2 gap-y-1 pt-1 border-t border-gray-200">
-                                      <div>Total: <span className="font-semibold text-gray-800">{totalK}</span></div>
-                                      <div>Hadir: <span className="font-semibold text-green-600">{hadirK}</span></div>
+                                    <div className="text-[11px] text-slate-600 grid grid-cols-2 gap-y-1 pt-1 border-t border-slate-200">
+                                      <div>Total: <span className="font-semibold text-slate-800">{totalK}</span></div>
+                                      <div>Hadir: <span className="font-semibold text-emerald-600">{hadirK}</span></div>
                                       <div>Izin: <span className="font-semibold text-amber-600">{izinK}</span></div>
-                                      <div>Alpa: <span className="font-semibold text-gray-500">{alpaK}</span></div>
+                                      <div>Alpa: <span className="font-semibold text-rose-600">{alpaK}</span></div>
                                     </div>
                                   </div>
                                 )
@@ -639,7 +642,7 @@ export default function RekapPage() {
               )}
 
               {/* Tabel Detail Acara */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 {!selectedAcara ? (
                   <div className="p-8 text-center text-gray-400 text-sm">
                     Silakan pilih acara terlebih dahulu untuk melihat rekap kehadiran.
@@ -647,9 +650,9 @@ export default function RekapPage() {
                 ) : loading ? (
                   <div className="p-8 text-center text-gray-500 text-sm">Memuat data rekap...</div>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto max-h-[70vh]">
                     <table className="w-full text-left text-sm print:text-xs print-border-table border-collapse">
-                      <thead className="bg-gray-50 print:bg-white border-b text-xs uppercase text-gray-700 font-bold">
+                      <thead className="bg-slate-50 print:bg-white border-b border-slate-200 text-xs uppercase text-slate-700 font-bold sticky top-0 z-10">
                         <tr>
                           <th className="p-3 border-gray-200 w-2/5">NAMA GENERUS</th>
                           <th className="p-3 border-gray-200 w-1/4">KELOMPOK / KELAS</th>
@@ -658,7 +661,7 @@ export default function RekapPage() {
                           <th className="p-3 border-gray-200 text-center no-print">METODE</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-100">
+                      <tbody className="divide-y divide-slate-100">
                         {filteredGenerus.length === 0 ? (
                           <tr>
                             <td colSpan={5} className="p-8 text-center text-gray-400 text-sm">
@@ -666,143 +669,3 @@ export default function RekapPage() {
                             </td>
                           </tr>
                         ) : (
-                          filteredGenerus.map((generus) => {
-                            const pData = presensiMap[generus.id] || {
-                              status: 'Alpa / Belum Presensi',
-                              alasan: '-',
-                              metode: '-',
-                            }
-
-                            return (
-                              <tr key={generus.id} className="hover:bg-gray-50/50 transition">
-                                <td className="p-3 border-gray-200">
-                                  <div className="font-bold text-gray-900 uppercase tracking-wide">
-                                    {generus.nama}
-                                  </div>
-                                  <div className="text-xs text-gray-500 capitalize">
-                                    {generus.jenis_kelamin}
-                                  </div>
-                                </td>
-                                <td className="p-3 border-gray-200 text-gray-700 font-medium">
-                                  <div>{generus.kelompok}</div>
-                                  <div className="text-xs text-gray-500">{generus.kelas}</div>
-                                </td>
-                                <td className="p-3 border-gray-200">
-                                  <span
-                                    className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
-                                      pData.status === 'Hadir'
-                                        ? 'bg-green-100 text-green-700'
-                                        : pData.status === 'Izin'
-                                          ? 'bg-amber-100 text-amber-700'
-                                          : 'bg-gray-100 text-gray-500'
-                                    }`}
-                                  >
-                                    {pData.status}
-                                  </span>
-                                </td>
-                                <td className="p-3 border-gray-200 text-gray-700 text-xs">{pData.alasan}</td>
-                                <td className="p-3 border-gray-200 text-center text-xs text-gray-400 font-mono no-print">
-                                  {pData.metode}
-                                </td>
-                              </tr>
-                            )
-                          })
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            </>
-          ) : (
-            /* --- TAMPILAN 2: REKAP TAHUNAN (MATRIKS H/I/A) --- */
-            <>
-              <div className="hidden print:block mb-4 text-center">
-                <h1 className="text-lg font-black tracking-wide text-gray-900 uppercase">
-                  LAPORAN REKAPITULASI PRESENSI TAHUNAN
-                </h1>
-                <p className="text-xs text-gray-600">Keterangan: H = Hadir, I = Izin/Sakit, A = Alpa/Belum Presensi</p>
-              </div>
-
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                {loading ? (
-                  <div className="p-8 text-center text-gray-500 text-sm">Memuat data rekap tahunan...</div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
-                      <thead className="bg-gray-50 border-b uppercase text-gray-700 font-bold">
-                        <tr>
-                          <th className="p-3 border-r sticky left-0 bg-gray-50 z-10">Nama Generus</th>
-                          <th className="p-3 border-r">Kelompok</th>
-                          {acaraList.map((acara) => (
-                            <th key={acara.id} className="p-3 border-r text-center min-w-[100px]" title={acara.nama_acara}>
-                              <div className="truncate max-w-[120px]">{acara.nama_acara}</div>
-                              <div className="text-[10px] text-gray-400 font-normal">{acara.tanggal}</div>
-                            </th>
-                          ))}
-                          <th className="p-3 text-center bg-blue-50 text-blue-800 min-w-[90px]">
-                            Persentase
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {filteredGenerus.length === 0 ? (
-                          <tr>
-                            <td colSpan={3 + acaraList.length} className="p-8 text-center text-gray-400">
-                              Tidak ada data generus.
-                            </td>
-                          </tr>
-                        ) : (
-                          filteredGenerus.map((generus) => {
-                            const totalAcara = acaraList.length
-                            let hadirCount = 0
-                            acaraList.forEach((acara) => {
-                              const st = presensiGrid[generus.id]?.[acara.id]
-                              if (st === 'H') hadirCount += 1
-                            })
-                            const persentaseIndividu = totalAcara > 0 ? ((hadirCount / totalAcara) * 100).toFixed(1) : '0'
-
-                            return (
-                              <tr key={generus.id} className="hover:bg-gray-50 transition">
-                                <td className="p-3 border-r font-bold text-gray-900 sticky left-0 bg-white z-10 uppercase">
-                                  {generus.nama}
-                                  <div className="text-[10px] font-normal text-gray-500">{generus.kelas}</div>
-                                </td>
-                                <td className="p-3 border-r text-gray-700">{generus.kelompok}</td>
-                                {acaraList.map((acara) => {
-                                  const status = presensiGrid[generus.id]?.[acara.id] || 'A'
-                                  return (
-                                    <td key={acara.id} className="p-3 border-r text-center font-bold">
-                                      <span
-                                        className={`inline-block px-2 py-0.5 rounded text-[11px] ${
-                                          status === 'H'
-                                            ? 'bg-green-100 text-green-700'
-                                            : status === 'I'
-                                              ? 'bg-amber-100 text-amber-700'
-                                              : 'bg-gray-100 text-gray-400'
-                                        }`}
-                                      >
-                                        {status}
-                                      </span>
-                                    </td>
-                                  )
-                                })}
-                                <td className="p-3 text-center font-bold text-blue-600 bg-blue-50/30">
-                                  {persentaseIndividu}%
-                                </td>
-                              </tr>
-                            )
-                          })
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
