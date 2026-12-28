@@ -303,7 +303,6 @@ export default function QRCodePage() {
 
   const downloadKelompokZip = async (kelompokName: string) => {
     const allInGroup = groupedGenerus[kelompokName] || []
-    // Kecualikan panitia agar ZIP kelompok hanya berisi peserta
     const pesertaOnly = allInGroup.filter((g) => !isPanitia(g.id))
 
     if (pesertaOnly.length === 0) {
