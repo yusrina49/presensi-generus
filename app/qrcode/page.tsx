@@ -54,7 +54,7 @@ export default function QRCodePage() {
   const [loading, setLoading] = useState(true)
   const [acaraList, setAcaraList] = useState<Acara[]>([])
   const [selectedAcaraId, setSelectedAcaraId] = useState('')
-  const [panitiaJabatan, setPanitiaJabatan] = useState>(() => new Map())
+  const [panitiaJabatan, setPanitiaJabatan] = useState(() => new Map())
   const [manualPanitia, setManualPanitia] = useState<ManualPanitia[]>([])
   const [panitiaDesign, setPanitiaDesign] = useState<string | null>(null)
   const [participantDesign, setParticipantDesign] = useState<string | null>(null)
